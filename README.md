@@ -39,7 +39,9 @@ cp apps/mobile/.env.example apps/mobile/.env   # EXPO_PUBLIC_API_URL'yi bilgisay
 pnpm --filter mobile start
 ```
 
-Çıkan QR kodu Expo Go ile okut. Ayarlar → "Demo verisi yükle" (yalnızca geliştirme modunda) örnek ilaçları ekler.
+Çıkan QR kodu Expo Go ile okut.
+
+**Bilgisayarda (tarayıcıda) denemek için** telefon gerekmez: API çalışırken `apps/mobile` içinde `npx expo start --web` çalıştır ve http://localhost:8081 adresini aç (Chrome'da F12 → Ctrl+Shift+M ile telefon görünümü). API'nin `.env` dosyasında `CORS_ORIGINS=http://localhost:8081` olmalı. Tarayıcıda sayfa yenilenince oturum kapanır (token tarayıcıda saklanmaz); ilaç ve su kayıtları kalır. Ayarlar → "Demo verisi yükle" (yalnızca geliştirme modunda) örnek ilaçları ekler.
 
 ## Testler
 

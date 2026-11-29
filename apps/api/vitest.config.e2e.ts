@@ -14,6 +14,7 @@ export default defineConfig({
         'postgresql://ilac:ilac@localhost:5432/ilac_test',
       JWT_SECRET: 'test-secret',
       AUTH_THROTTLE_LIMIT: '1000',
+      CORS_ORIGINS: 'http://localhost:8081',
     },
   },
 });
