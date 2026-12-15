@@ -65,6 +65,15 @@ it('syncPush posts the changes and syncPull sends the cursor, both with the acce
   expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer access-1');
 });
 
+it('deleteAccount calls DELETE /me with the token, then clears the session', async () => {
+  useSession.setState({ session: session(1) });
+  fetchMock.mockResolvedValueOnce({ ok: true, status: 204, json: async () => undefined } as Response);
+  await api.deleteAccount();
+  expect(fetchMock.mock.calls[0][0]).toMatch(/\/me$/);
+  expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'DELETE', headers: { Authorization: 'Bearer access-1' } });
+  expect(useSession.getState().session).toBeNull();
+});
+
 it('maps a 409 on register to an ApiError with status', async () => {
   fetchMock.mockResolvedValueOnce(json(409, { message: 'Email already registered' }));
   await expect(api.register('a@b.com', 'correct-horse', true)).rejects.toMatchObject({ status: 409 });

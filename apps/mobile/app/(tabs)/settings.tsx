@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Alert, Platform } from 'react-native';
 
 import { api } from '@/src/api/client';
 import { Body, Button, Card, Row, Screen, Title } from '@/src/components/ui';
@@ -16,6 +17,19 @@ export default function SettingsScreen() {
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState(false);
   const lastSync = useLastSync();
+
+  const confirmDelete = () => {
+    const remove = () => void api.deleteAccount().catch(() => setSyncError(true));
+    // react-native-web has no Alert dialog; the browser's confirm does the same job there.
+    if (Platform.OS === 'web') {
+      if (window.confirm(t('settings.deleteConfirm'))) remove();
+      return;
+    }
+    Alert.alert(t('settings.deleteAccount'), t('settings.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('settings.deleteAccount'), style: 'destructive', onPress: remove },
+    ]);
+  };
 
   return (
     <Screen>
@@ -39,6 +53,7 @@ export default function SettingsScreen() {
               }}
             />
             <Button title={t('settings.logout')} variant="secondary" onPress={() => void api.logout()} />
+            <Button title={t('settings.deleteAccount')} variant="danger" onPress={confirmDelete} />
           </>
         ) : (
           <Row>

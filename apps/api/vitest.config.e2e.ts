@@ -15,6 +15,7 @@ export default defineConfig({
       JWT_SECRET: 'test-secret',
       AUTH_THROTTLE_LIMIT: '1000',
       CORS_ORIGINS: 'http://localhost:8081',
+      TZ: 'Europe/Istanbul', // same zone the deployed API runs in (dose times are wall-clock)
     },
   },
 });

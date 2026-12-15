@@ -1,10 +1,10 @@
-import { waterTotalForDay } from '@ilac/shared';
+import { adherence, waterTotalForDay } from '@ilac/shared';
 import { useTranslation } from 'react-i18next';
 
 import { Body, Card, Row, Screen } from '@/src/components/ui';
 import { hhmm, todayIso } from '@/src/dates';
 import { useDoseLogs } from '@/src/db/repo/doses';
-import { useMedicationNames } from '@/src/db/repo/medications';
+import { useMedicationNames, useMedications } from '@/src/db/repo/medications';
 import { useWaterLogs } from '@/src/db/repo/water';
 
 const DAYS = 14;
@@ -16,6 +16,9 @@ export default function HistoryScreen() {
   const water = useWaterLogs();
   const names = useMedicationNames();
   const today = new Date();
+  const { meds, schedules } = useMedications();
+  const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+  const week = adherence(meds, schedules, logs, weekStart, today, today);
 
   const days = Array.from({ length: DAYS }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - i));
   const sections = days
@@ -30,6 +33,7 @@ export default function HistoryScreen() {
 
   return (
     <Screen>
+      <Body style={{ fontWeight: '700' }}>{week.percent === null ? t('history.adherenceNone') : t('history.adherence', { percent: week.percent })}</Body>
       {sections.length === 0 && <Body muted>{t('history.empty')}</Body>}
       {sections.map(({ day, dayLogs, waterMl }) => (
         <Card key={day.toISOString()}>

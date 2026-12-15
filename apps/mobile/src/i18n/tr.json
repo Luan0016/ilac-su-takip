@@ -80,6 +80,8 @@
     "title": "Geçmiş",
     "empty": "Henüz kayıt yok.",
     "water": "Su: {{total}} ml",
+    "adherence": "Son 7 gün uyum: %{{percent}}",
+    "adherenceNone": "Son 7 günde planlı doz yok",
     "status": { "taken": "Alındı", "skipped": "Atlandı", "snoozed": "Ertelendi", "missed": "Kaçırıldı" }
   },
   "settings": {
@@ -97,6 +99,8 @@
     "loadDemo": "Demo verisi yükle",
     "demoLoaded": "Demo verisi yüklendi",
     "syncNow": "Şimdi senkronize et",
+    "deleteAccount": "Hesabımı sil",
+    "deleteConfirm": "Hesabın ve sunucudaki tüm verilerin kalıcı olarak silinecek. Bu cihazdaki veriler kalır. Emin misin?",
     "lastSync": "Son senkron: {{time}}",
     "neverSynced": "Henüz senkronize edilmedi",
     "syncFailed": "Senkronizasyon başarısız. İnternet bağlantını kontrol et."
