@@ -1,0 +1,24 @@
+# Render Blueprint for the API. The database is a Neon Postgres in the EU (Frankfurt);
+# set DATABASE_URL in the Render dashboard (it is a secret and is never committed).
+services:
+  - type: web
+    name: ilac-su-takip-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @ilac/shared build && pnpm --filter api build && pnpm --filter api exec prisma migrate deploy
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Europe/Istanbul # dose times are wall-clock times in Turkey
+      - key: DATABASE_URL
+        sync: false # paste the Neon connection string in the dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: ''
