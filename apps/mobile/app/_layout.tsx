@@ -10,6 +10,7 @@ import 'react-native-reanimated';
 import { useColorScheme } from '@/components/useColorScheme';
 import migrations from '@/drizzle/migrations';
 import { db, ensureWaterSettings, openDb } from '@/src/db/client';
+import { useReminders } from '@/src/notifications/useReminders';
 import { useSession } from '@/src/store/session';
 
 export { ErrorBoundary } from 'expo-router';
@@ -43,6 +44,7 @@ function Root() {
   const { success, error } = useMigrations(db, migrations);
   const [ready, setReady] = useState(false);
   const colorScheme = useColorScheme();
+  useReminders(ready);
 
   useEffect(() => {
     if (!success) return;

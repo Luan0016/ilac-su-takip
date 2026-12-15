@@ -114,5 +114,22 @@
     "waterTitle": "Günlük su hedefin",
     "waterBody": "Hedefini daha sonra Ayarlar'dan değiştirebilirsin.",
     "start": "Başla"
+  },
+  "notifications": {
+    "channelMedication": "İlaç hatırlatmaları",
+    "channelWater": "Su hatırlatmaları",
+    "medTitle": "{{name}} zamanı",
+    "medBody": "{{amount}} {{unit}} · {{time}}",
+    "refillTitle": "{{name}} azalıyor",
+    "refillBody": "Reçeteni yenilemeyi ve yeni kutu almayı unutma.",
+    "waterTitle": "Su içme zamanı",
+    "waterBody": "Günlük hedefin {{goal}} ml.",
+    "keepaliveTitle": "Hatırlatmalar duracak",
+    "keepaliveBody": "Hatırlatmaların devam etmesi için uygulamayı aç.",
+    "permissionTitle": "Hatırlatmalar",
+    "permissionBody": "İlaç saatlerinde, su içme zamanında ve ilacın azaldığında bildirim gönderelim.",
+    "allow": "Bildirimlere izin ver",
+    "later": "Sonra",
+    "denied": "Bildirim izni kapalı; hatırlatma alamazsın."
   }
 }

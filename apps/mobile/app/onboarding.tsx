@@ -2,9 +2,11 @@ import { DEFAULT_WATER_SETTINGS } from '@ilac/shared';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Platform } from 'react-native';
 
 import { Body, Button, ErrorText, Field, Screen, Title } from '@/src/components/ui';
 import { completeOnboarding } from '@/src/db/repo/water';
+import { setupNotifications } from '@/src/notifications/setup';
 
 export default function OnboardingScreen() {
   const { t } = useTranslation();
@@ -27,7 +29,14 @@ export default function OnboardingScreen() {
           <Title>{t('onboarding.welcomeTitle')}</Title>
           <Body>{t('onboarding.welcomeBody')}</Body>
           <Body muted>{t('settings.disclaimer')}</Body>
-          <Button title={t('common.next')} onPress={() => setStep(1)} />
+          <Button title={t('common.next')} onPress={() => setStep(Platform.OS === 'web' ? 2 : 1)} />
+        </>
+      ) : step === 1 ? (
+        <>
+          <Title>{t('notifications.permissionTitle')}</Title>
+          <Body>{t('notifications.permissionBody')}</Body>
+          <Button title={t('notifications.allow')} onPress={() => void setupNotifications(true).finally(() => setStep(2))} />
+          <Button title={t('notifications.later')} variant="secondary" onPress={() => setStep(2)} />
         </>
       ) : (
         <>

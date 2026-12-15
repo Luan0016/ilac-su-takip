@@ -1,0 +1,38 @@
+import * as Notifications from 'expo-notifications';
+import { addDatabaseChangeListener } from 'expo-sqlite';
+import { router } from 'expo-router';
+import { useEffect } from 'react';
+import { AppState, Platform } from 'react-native';
+
+import { rescheduleAll } from './reschedule';
+import { setupNotifications } from './setup';
+
+const DEBOUNCE_MS = 2000;
+
+/** Keeps the scheduled notifications in step with the DB: at start, on return to the app and after data changes. */
+export function useReminders(ready: boolean, onForeground?: () => void) {
+  useEffect(() => {
+    if (!ready || Platform.OS === 'web') return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => void rescheduleAll().catch((e) => console.warn('reschedule failed', e));
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, DEBOUNCE_MS);
+    };
+
+    void setupNotifications(false).then(refresh);
+    const appState = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      onForeground?.();
+      refresh();
+    });
+    const dbChanges = addDatabaseChangeListener(later);
+    const taps = Notifications.addNotificationResponseReceivedListener(() => router.navigate('/'));
+    return () => {
+      clearTimeout(timer);
+      appState.remove();
+      dbChanges.remove();
+      taps.remove();
+    };
+  }, [ready, onForeground]);
+}

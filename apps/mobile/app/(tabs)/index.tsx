@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { CupButtons } from '@/src/components/CupButtons';
 import { DoseCard } from '@/src/components/DoseCard';
 import { LowStockBanner } from '@/src/components/LowStockBanner';
+import { NotificationBanner } from '@/src/components/NotificationBanner';
 import { Body, Card, Screen, Title } from '@/src/components/ui';
 import { WaterRing } from '@/src/components/WaterRing';
 import { clearDoseStatus, setDoseStatus, useDoseLogs } from '@/src/db/repo/doses';
@@ -36,6 +37,7 @@ export default function TodayScreen() {
   return (
     <Screen>
       <Title>{now.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}</Title>
+      <NotificationBanner />
       <LowStockBanner meds={lowStock} />
       {doses.length === 0 && <Body muted>{t('today.empty')}</Body>}
       {doses.map((dose) => (
