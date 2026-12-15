@@ -5,14 +5,18 @@ import { Platform } from 'react-native';
 export type ReminderText = (r: Reminder) => { title: string; body: string };
 
 /** Replaces every scheduled notification with `reminders` (identifier = reminder.key). Web has no local notifications. */
-export async function scheduleReminders(reminders: Reminder[], text: ReminderText): Promise<number> {
+export async function scheduleReminders(reminders: Reminder[], text: ReminderText, useChannels = true): Promise<number> {
   if (Platform.OS === 'web') return 0;
   await Notifications.cancelAllScheduledNotificationsAsync();
   for (const r of reminders) {
     await Notifications.scheduleNotificationAsync({
       identifier: r.key,
       content: { ...text(r), data: { kind: r.kind, medicationId: r.medicationId, scheduledAt: r.scheduledAt } },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: r.kind === 'water' ? 'water' : 'medication' },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: r.at,
+        channelId: useChannels ? (r.kind === 'water' ? 'water' : 'medication') : undefined,
+      },
     });
   }
   return reminders.length;

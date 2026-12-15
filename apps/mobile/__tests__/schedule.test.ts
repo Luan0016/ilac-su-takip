@@ -32,6 +32,15 @@ it('cancels everything, then schedules each reminder in order with its key and c
   expect(calls[1].trigger.channelId).toBe('water');
 });
 
+it('without channels, schedules on the default channel (no channelId)', async () => {
+  const Notifications = jest.requireMock('expo-notifications');
+  const { scheduleReminders } = require('../src/notifications/schedule');
+  await scheduleReminders(reminders, text, false);
+  const triggers = Notifications.scheduleNotificationAsync.mock.calls.map(([req]: [any]) => req.trigger);
+  expect(triggers.every((t: any) => t.channelId === undefined)).toBe(true);
+  expect(triggers).toHaveLength(3);
+});
+
 it('does nothing on web', async () => {
   const Notifications = jest.requireMock('expo-notifications');
   let result: number | undefined;

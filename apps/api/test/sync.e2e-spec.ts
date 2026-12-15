@@ -12,13 +12,25 @@ describe('sync', () => {
   const newUser = async () => {
     const res = await http()
       .post('/auth/register')
-      .send({ email: `s-${randomUUID()}@example.com`, password: 'correct-horse', consent: true })
+      .send({
+        email: `s-${randomUUID()}@example.com`,
+        password: 'correct-horse',
+        consent: true,
+      })
       .expect(201);
     return res.body.accessToken as string;
   };
-  const push = (token: string, body: object) => http().post('/sync/push').set('Authorization', `Bearer ${token}`).send(body);
+  const push = (token: string, body: object) =>
+    http()
+      .post('/sync/push')
+      .set('Authorization', `Bearer ${token}`)
+      .send(body);
   const pull = (token: string, since = '') =>
-    http().get('/sync/pull').query(since ? { since } : {}).set('Authorization', `Bearer ${token}`).expect(200);
+    http()
+      .get('/sync/pull')
+      .query(since ? { since } : {})
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
 
   const now = () => new Date().toISOString();
   const medRow = (over: object = {}) => ({
@@ -40,7 +52,11 @@ describe('sync', () => {
     deletedAt: null,
     ...over,
   });
-  const doseRow = (medicationId: string, scheduledAt: string, status: string) => ({
+  const doseRow = (
+    medicationId: string,
+    scheduledAt: string,
+    status: string,
+  ) => ({
     id: doseLogId(medicationId, scheduledAt),
     medicationId,
     scheduledAt,
@@ -66,21 +82,66 @@ describe('sync', () => {
   it('push_then_pull_roundtrip_all_tables', async () => {
     const token = await newUser();
     const med = medRow({ doseAmount: 2.5, stockQuantity: 100 });
-    const schedule = { id: randomUUID(), medicationId: med.id, type: 'daily', times: ['08:00', '20:00'], weekdays: [], intervalHours: null, anchorTime: null, updatedAt: now(), deletedAt: null };
+    const schedule = {
+      id: randomUUID(),
+      medicationId: med.id,
+      type: 'daily',
+      times: ['08:00', '20:00'],
+      weekdays: [],
+      intervalHours: null,
+      anchorTime: null,
+      updatedAt: now(),
+      deletedAt: null,
+    };
     const dose = doseRow(med.id, '2026-12-15T05:00:00.000Z', 'taken');
-    const water = { id: randomUUID(), amountMl: 300, loggedAt: now(), updatedAt: now(), deletedAt: null };
-    const settings = { dailyGoalMl: 2500, wakeTime: '07:00', sleepTime: '23:00', intervalMinutes: 60, cupSizesMl: [200, 400], enabled: true, updatedAt: now() };
+    const water = {
+      id: randomUUID(),
+      amountMl: 300,
+      loggedAt: now(),
+      updatedAt: now(),
+      deletedAt: null,
+    };
+    const settings = {
+      dailyGoalMl: 2500,
+      wakeTime: '07:00',
+      sleepTime: '23:00',
+      intervalMinutes: 60,
+      cupSizesMl: [200, 400],
+      enabled: true,
+      updatedAt: now(),
+    };
 
-    const pushed = await push(token, { medications: [med], schedules: [schedule], doseLogs: [dose], waterLogs: [water], waterSettings: settings }).expect(200);
+    const pushed = await push(token, {
+      medications: [med],
+      schedules: [schedule],
+      doseLogs: [dose],
+      waterLogs: [water],
+      waterSettings: settings,
+    }).expect(200);
     expect(pushed.body).toEqual({ accepted: 5, rejected: [] });
 
     const { body } = await pull(token);
     expect(body.medications).toHaveLength(1);
-    expect(body.medications[0]).toMatchObject({ id: med.id, doseAmount: 2.5, stockQuantity: 100, name: 'Parol' });
-    expect(body.schedules[0]).toMatchObject({ id: schedule.id, times: ['08:00', '20:00'] });
-    expect(body.doseLogs[0]).toMatchObject({ id: dose.id, status: 'taken', scheduledAt: dose.scheduledAt });
+    expect(body.medications[0]).toMatchObject({
+      id: med.id,
+      doseAmount: 2.5,
+      stockQuantity: 100,
+      name: 'Parol',
+    });
+    expect(body.schedules[0]).toMatchObject({
+      id: schedule.id,
+      times: ['08:00', '20:00'],
+    });
+    expect(body.doseLogs[0]).toMatchObject({
+      id: dose.id,
+      status: 'taken',
+      scheduledAt: dose.scheduledAt,
+    });
     expect(body.waterLogs[0]).toMatchObject({ id: water.id, amountMl: 300 });
-    expect(body.waterSettings).toMatchObject({ dailyGoalMl: 2500, cupSizesMl: [200, 400] });
+    expect(body.waterSettings).toMatchObject({
+      dailyGoalMl: 2500,
+      cupSizesMl: [200, 400],
+    });
     expect(typeof body.cursor).toBe('string');
   });
 
@@ -99,7 +160,9 @@ describe('sync', () => {
     await new Promise((r) => setTimeout(r, 20));
     await push(token, { medications: [medRow({ name: 'B' })] }).expect(200);
     const second = await pull(token, first.body.cursor);
-    expect(second.body.medications.map((m: { name: string }) => m.name)).toEqual(['B']);
+    expect(
+      second.body.medications.map((m: { name: string }) => m.name),
+    ).toEqual(['B']);
   });
 
   it('same_dose_from_two_devices_merges', async () => {
@@ -116,8 +179,13 @@ describe('sync', () => {
     const token = await newUser();
     const med = medRow();
     const at = '2026-12-15T05:00:00.000Z';
-    await push(token, { medications: [med], doseLogs: [doseRow(med.id, at, 'taken')] }).expect(200);
-    await push(token, { doseLogs: [doseRow(med.id, at, 'missed')] }).expect(200);
+    await push(token, {
+      medications: [med],
+      doseLogs: [doseRow(med.id, at, 'taken')],
+    }).expect(200);
+    await push(token, { doseLogs: [doseRow(med.id, at, 'missed')] }).expect(
+      200,
+    );
     expect((await pull(token)).body.doseLogs[0].status).toBe('taken');
   });
 
@@ -125,8 +193,13 @@ describe('sync', () => {
     const token = await newUser();
     const med = medRow();
     const at = '2026-12-15T05:00:00.000Z';
-    await push(token, { medications: [med], doseLogs: [doseRow(med.id, at, 'taken')] }).expect(200);
-    await push(token, { doseLogs: [{ ...doseRow(med.id, at, 'taken'), deletedAt: now() }] }).expect(200);
+    await push(token, {
+      medications: [med],
+      doseLogs: [doseRow(med.id, at, 'taken')],
+    }).expect(200);
+    await push(token, {
+      doseLogs: [{ ...doseRow(med.id, at, 'taken'), deletedAt: now() }],
+    }).expect(200);
     expect((await pull(token)).body.doseLogs[0].deletedAt).not.toBeNull();
   });
 
@@ -136,13 +209,17 @@ describe('sync', () => {
     const med = medRow({ name: 'Bob ilacı' });
     await push(bob, { medications: [med] }).expect(200);
 
-    const res = await push(alice, { medications: [{ ...med, name: 'Ele geçirildi' }] }).expect(200);
+    const res = await push(alice, {
+      medications: [{ ...med, name: 'Ele geçirildi' }],
+    }).expect(200);
     expect(res.body.rejected).toEqual([med.id]);
     expect((await pull(bob)).body.medications[0].name).toBe('Bob ilacı');
     expect((await pull(alice)).body.medications).toHaveLength(0);
 
     // A dose for someone else's medication is rejected too.
-    const dose = await push(alice, { doseLogs: [doseRow(med.id, '2026-12-15T05:00:00.000Z', 'taken')] }).expect(200);
+    const dose = await push(alice, {
+      doseLogs: [doseRow(med.id, '2026-12-15T05:00:00.000Z', 'taken')],
+    }).expect(200);
     expect(dose.body.rejected).toHaveLength(1);
   });
 

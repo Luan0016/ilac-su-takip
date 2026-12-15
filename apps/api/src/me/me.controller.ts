@@ -1,4 +1,11 @@
-import { Controller, Delete, Get, HttpCode, UnauthorizedException, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtGuard, type AuthUser } from '../auth/jwt.guard.js';
@@ -17,7 +24,10 @@ export class MeController {
 
   @Get()
   async me(@CurrentUser() user: AuthUser) {
-    const found = await this.prisma.user.findUnique({ where: { id: user.id }, select: { id: true, email: true, locale: true } });
+    const found = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: { id: true, email: true, locale: true },
+    });
     if (!found) throw new UnauthorizedException(); // valid token for a deleted account
     return found;
   }

@@ -20,7 +20,10 @@ export function useReminders(ready: boolean, onForeground?: () => void) {
       timer = setTimeout(refresh, DEBOUNCE_MS);
     };
 
-    void setupNotifications(false).then(refresh);
+    // Schedule even if setup failed: reminders must not depend on channel creation.
+    void setupNotifications(false)
+      .catch((e) => console.warn('notification setup failed', e))
+      .finally(refresh);
     const appState = AppState.addEventListener('change', (s) => {
       if (s !== 'active') return;
       onForeground?.();

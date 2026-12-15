@@ -21,7 +21,10 @@ export class StatsController {
   @Get('adherence')
   @ApiQuery({ name: 'from', description: 'ISO time, inclusive' })
   @ApiQuery({ name: 'to', description: 'ISO time, exclusive' })
-  async adherence(@CurrentUser() user: AuthUser, @Query({ schema: rangeSchema }) q: z.output<typeof rangeSchema>) {
+  async adherence(
+    @CurrentUser() user: AuthUser,
+    @Query({ schema: rangeSchema }) q: z.output<typeof rangeSchema>,
+  ) {
     const data = await this.sync.pull(user.id);
     const meds = data.medications.filter((m) => !m.deletedAt);
     const schedules = data.schedules.filter((s) => !s.deletedAt);
@@ -30,7 +33,11 @@ export class StatsController {
     const to = new Date(q.to);
     return {
       ...adherence(meds, schedules, logs, from, to),
-      medications: meds.map((m) => ({ medicationId: m.id, name: m.name, ...adherence([m], schedules, logs, from, to) })),
+      medications: meds.map((m) => ({
+        medicationId: m.id,
+        name: m.name,
+        ...adherence([m], schedules, logs, from, to),
+      })),
     };
   }
 }

@@ -5,7 +5,9 @@ import { hhmm } from '@/src/dates';
 import { db, WATER_SETTINGS_ID } from '@/src/db/client';
 import { doseLogs, medications, schedules, waterLogs, waterSettings } from '@/src/db/schema';
 import i18n from '@/src/i18n';
+import { Platform } from 'react-native';
 import { scheduleReminders } from './schedule';
+import { channelsReady } from './setup';
 
 /** Reads the local DB and replaces the scheduled notifications with the next window. */
 export async function rescheduleAll(now = new Date()): Promise<number> {
@@ -35,5 +37,5 @@ export async function rescheduleAll(now = new Date()): Promise<number> {
         return { title: t('notifications.keepaliveTitle'), body: t('notifications.keepaliveBody') };
     }
   };
-  return scheduleReminders(reminders, text);
+  return scheduleReminders(reminders, text, Platform.OS !== 'android' || channelsReady());
 }

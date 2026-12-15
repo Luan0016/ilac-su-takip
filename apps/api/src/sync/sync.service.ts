@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { MedicationFormKind, PullResult, PushResult, SyncChanges } from '@ilac/shared';
+import type {
+  MedicationFormKind,
+  PullResult,
+  PushResult,
+  SyncChanges,
+} from '@ilac/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const toDate = (iso: string | null) => (iso ? new Date(iso) : null);
@@ -16,26 +21,55 @@ export class SyncService {
     let accepted = 0;
 
     for (const { updatedAt: _, ...row } of c.medications) {
-      const existing = await this.prisma.medication.findUnique({ where: { id: row.id }, select: { userId: true } });
+      const existing = await this.prisma.medication.findUnique({
+        where: { id: row.id },
+        select: { userId: true },
+      });
       if (existing && existing.userId !== userId) {
         rejected.push(row.id);
         continue;
       }
-      const data = { ...row, stockSetAt: new Date(row.stockSetAt), archivedAt: toDate(row.archivedAt), deletedAt: toDate(row.deletedAt) };
-      await this.prisma.medication.upsert({ where: { id: row.id }, create: { ...data, userId }, update: data });
+      const data = {
+        ...row,
+        stockSetAt: new Date(row.stockSetAt),
+        archivedAt: toDate(row.archivedAt),
+        deletedAt: toDate(row.deletedAt),
+      };
+      await this.prisma.medication.upsert({
+        where: { id: row.id },
+        create: { ...data, userId },
+        update: data,
+      });
       accepted++;
     }
 
-    const mine = new Set((await this.prisma.medication.findMany({ where: { userId }, select: { id: true } })).map((m) => m.id));
+    const mine = new Set(
+      (
+        await this.prisma.medication.findMany({
+          where: { userId },
+          select: { id: true },
+        })
+      ).map((m) => m.id),
+    );
 
     for (const { updatedAt: _, ...row } of c.schedules) {
-      const existing = await this.prisma.schedule.findUnique({ where: { id: row.id }, select: { userId: true } });
-      if ((existing && existing.userId !== userId) || !mine.has(row.medicationId)) {
+      const existing = await this.prisma.schedule.findUnique({
+        where: { id: row.id },
+        select: { userId: true },
+      });
+      if (
+        (existing && existing.userId !== userId) ||
+        !mine.has(row.medicationId)
+      ) {
         rejected.push(row.id);
         continue;
       }
       const data = { ...row, deletedAt: toDate(row.deletedAt) };
-      await this.prisma.schedule.upsert({ where: { id: row.id }, create: { ...data, userId }, update: data });
+      await this.prisma.schedule.upsert({
+        where: { id: row.id },
+        create: { ...data, userId },
+        update: data,
+      });
       accepted++;
     }
 
@@ -44,14 +78,29 @@ export class SyncService {
         rejected.push(row.id);
         continue;
       }
-      const key = { medicationId: row.medicationId, scheduledAt: new Date(row.scheduledAt) };
-      const existing = await this.prisma.doseLog.findUnique({ where: { medicationId_scheduledAt: key } });
+      const key = {
+        medicationId: row.medicationId,
+        scheduledAt: new Date(row.scheduledAt),
+      };
+      const existing = await this.prisma.doseLog.findUnique({
+        where: { medicationId_scheduledAt: key },
+      });
       // A user's decision is never replaced by an automatic 'missed'.
-      if (existing && !existing.deletedAt && DECIDED.has(existing.status) && row.status === 'missed') {
+      if (
+        existing &&
+        !existing.deletedAt &&
+        DECIDED.has(existing.status) &&
+        row.status === 'missed'
+      ) {
         accepted++;
         continue;
       }
-      const data = { status: row.status, takenAt: toDate(row.takenAt), snoozedUntil: toDate(row.snoozedUntil), deletedAt: toDate(row.deletedAt) };
+      const data = {
+        status: row.status,
+        takenAt: toDate(row.takenAt),
+        snoozedUntil: toDate(row.snoozedUntil),
+        deletedAt: toDate(row.deletedAt),
+      };
       await this.prisma.doseLog.upsert({
         where: { medicationId_scheduledAt: key },
         create: { ...data, ...key, id: row.id, userId },
@@ -61,19 +110,34 @@ export class SyncService {
     }
 
     for (const { updatedAt: _, ...row } of c.waterLogs) {
-      const existing = await this.prisma.waterLog.findUnique({ where: { id: row.id }, select: { userId: true } });
+      const existing = await this.prisma.waterLog.findUnique({
+        where: { id: row.id },
+        select: { userId: true },
+      });
       if (existing && existing.userId !== userId) {
         rejected.push(row.id);
         continue;
       }
-      const data = { amountMl: row.amountMl, loggedAt: new Date(row.loggedAt), deletedAt: toDate(row.deletedAt) };
-      await this.prisma.waterLog.upsert({ where: { id: row.id }, create: { ...data, id: row.id, userId }, update: data });
+      const data = {
+        amountMl: row.amountMl,
+        loggedAt: new Date(row.loggedAt),
+        deletedAt: toDate(row.deletedAt),
+      };
+      await this.prisma.waterLog.upsert({
+        where: { id: row.id },
+        create: { ...data, id: row.id, userId },
+        update: data,
+      });
       accepted++;
     }
 
     if (c.waterSettings) {
       const { updatedAt: _, ...data } = c.waterSettings;
-      await this.prisma.waterSettings.upsert({ where: { userId }, create: { ...data, userId }, update: data });
+      await this.prisma.waterSettings.upsert({
+        where: { userId },
+        create: { ...data, userId },
+        update: data,
+      });
       accepted++;
     }
 
@@ -82,7 +146,10 @@ export class SyncService {
 
   /** Rows changed after `since` (server time). shortcut: rows written in the same millisecond as the cursor may be skipped; fine at this scale, use a sequence column if it ever matters. */
   async pull(userId: string, since?: string): Promise<PullResult> {
-    const where = { userId, ...(since ? { updatedAt: { gt: new Date(since) } } : {}) };
+    const where = {
+      userId,
+      ...(since ? { updatedAt: { gt: new Date(since) } } : {}),
+    };
     const orderBy = { updatedAt: 'asc' as const };
     const [meds, scheds, doses, waters, settings] = await Promise.all([
       this.prisma.medication.findMany({ where, orderBy }),
@@ -92,8 +159,16 @@ export class SyncService {
       this.prisma.waterSettings.findFirst({ where }),
     ]);
 
-    const times = [...meds, ...scheds, ...doses, ...waters, ...(settings ? [settings] : [])].map((r) => r.updatedAt.getTime());
-    const cursor = times.length ? new Date(Math.max(...times)).toISOString() : (since ?? new Date(0).toISOString());
+    const times = [
+      ...meds,
+      ...scheds,
+      ...doses,
+      ...waters,
+      ...(settings ? [settings] : []),
+    ].map((r) => r.updatedAt.getTime());
+    const cursor = times.length
+      ? new Date(Math.max(...times)).toISOString()
+      : (since ?? new Date(0).toISOString());
 
     return {
       cursor,
