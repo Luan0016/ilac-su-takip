@@ -59,6 +59,20 @@ it('skipped card shows Atlandı and Geri al', async () => {
   expect(screen.getByText('Geri al')).toBeTruthy();
 });
 
+it('missed card shows Kaçırıldı and still allows Aldım', async () => {
+  const h = handlers();
+  const dose: DayDose = {
+    medication: med,
+    scheduledAt: at(8),
+    log: { id: 'l1', medicationId: 'm1', scheduledAt: at(8).toISOString(), status: 'missed', takenAt: null, snoozedUntil: null },
+  };
+  await render(<DoseCard dose={dose} now={at(12)} {...h} />);
+  expect(screen.getByText('Kaçırıldı')).toBeTruthy();
+  expect(screen.queryByText('Geri al')).toBeNull();
+  await fireEvent.press(screen.getByText('Aldım'));
+  expect(h.onTake).toHaveBeenCalledTimes(1);
+});
+
 it('pending card past its time shows "gecikti"', async () => {
   await render(<DoseCard dose={{ medication: med, scheduledAt: at(8), log: null }} now={at(8, 30)} {...handlers()} />);
   expect(screen.getByText('gecikti')).toBeTruthy();

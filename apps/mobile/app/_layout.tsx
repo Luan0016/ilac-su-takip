@@ -10,6 +10,7 @@ import 'react-native-reanimated';
 import { useColorScheme } from '@/components/useColorScheme';
 import migrations from '@/drizzle/migrations';
 import { db, ensureWaterSettings, openDb } from '@/src/db/client';
+import { markMissed } from '@/src/db/repo/doses';
 import { useReminders } from '@/src/notifications/useReminders';
 import { useSession } from '@/src/store/session';
 
@@ -44,7 +45,10 @@ function Root() {
   const { success, error } = useMigrations(db, migrations);
   const [ready, setReady] = useState(false);
   const colorScheme = useColorScheme();
-  useReminders(ready);
+  useReminders(ready, markMissed);
+  useEffect(() => {
+    if (ready) markMissed();
+  }, [ready]);
 
   useEffect(() => {
     if (!success) return;

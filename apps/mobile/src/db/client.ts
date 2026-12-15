@@ -22,6 +22,9 @@ export async function openDb(): Promise<void> {
 
 export const WATER_SETTINGS_ID = 'default';
 
+/** Columns every local write sets, so sync knows the row changed. */
+export const touched = () => ({ updatedAt: new Date().toISOString(), dirty: true });
+
 /** Creates the single water settings row on first launch. */
 export async function ensureWaterSettings(): Promise<void> {
   await db

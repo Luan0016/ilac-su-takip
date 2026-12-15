@@ -26,13 +26,14 @@ export function DoseCard({ dose, now, onTake, onSkip, onUndo }: Props) {
       </View>
       {status === 'taken' && log?.takenAt && <Body style={{ color: c.success }}>{t('today.takenAt', { time: hhmm(new Date(log.takenAt)) })}</Body>}
       {status === 'skipped' && <Body muted>{t('today.skipped')}</Body>}
+      {status === 'missed' && <Body style={{ color: c.danger, fontWeight: '600' }}>{t('today.missed')}</Body>}
       <Row>
-        {status ? (
+        {status && status !== 'missed' ? (
           <Button title={t('today.undo')} variant="secondary" onPress={onUndo} />
         ) : (
           <>
             <Button title={t('today.take')} onPress={onTake} style={{ flex: 1 }} />
-            <Button title={t('today.skip')} variant="secondary" onPress={onSkip} />
+            {!status && <Button title={t('today.skip')} variant="secondary" onPress={onSkip} />}
           </>
         )}
       </Row>

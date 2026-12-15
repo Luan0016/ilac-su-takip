@@ -1,5 +1,5 @@
 import { DEFAULT_WATER_SETTINGS, upcomingReminders, type Reminder } from '@ilac/shared';
-import { eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 
 import { hhmm } from '@/src/dates';
 import { db, WATER_SETTINGS_ID } from '@/src/db/client';
@@ -9,14 +9,14 @@ import { scheduleReminders } from './schedule';
 
 /** Reads the local DB and replaces the scheduled notifications with the next window. */
 export async function rescheduleAll(now = new Date()): Promise<number> {
-  const meds = db.select().from(medications).where(isNull(medications.archivedAt)).all();
+  const meds = db.select().from(medications).where(and(isNull(medications.archivedAt), isNull(medications.deletedAt))).all();
   const settings = db.select().from(waterSettings).where(eq(waterSettings.id, WATER_SETTINGS_ID)).get();
   const reminders = upcomingReminders({
     meds,
-    schedules: db.select().from(schedules).all(),
-    logs: db.select().from(doseLogs).all(),
+    schedules: db.select().from(schedules).where(isNull(schedules.deletedAt)).all(),
+    logs: db.select().from(doseLogs).where(isNull(doseLogs.deletedAt)).all(),
     water: settings ?? DEFAULT_WATER_SETTINGS,
-    waterLogs: db.select().from(waterLogs).all(),
+    waterLogs: db.select().from(waterLogs).where(isNull(waterLogs.deletedAt)).all(),
     now,
   });
   const byId = new Map(meds.map((m) => [m.id, m]));

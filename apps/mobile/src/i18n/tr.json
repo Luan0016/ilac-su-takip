@@ -19,6 +19,7 @@
     "late": "gecikti",
     "takenAt": "{{time}} alındı",
     "skipped": "Atlandı",
+    "missed": "Kaçırıldı",
     "lowStock": "Stok azalıyor: {{names}}",
     "water": "Su"
   },
