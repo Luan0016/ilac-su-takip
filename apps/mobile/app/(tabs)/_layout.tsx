@@ -20,7 +20,16 @@ export default function TabLayout() {
   const { t } = useTranslation();
 
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: Colors[colorScheme].tint }}>
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: Colors[colorScheme].tint,
+        tabBarInactiveTintColor: Colors[colorScheme].tabIconDefault,
+        tabBarStyle: { backgroundColor: Colors[colorScheme].card, borderTopColor: Colors[colorScheme].border },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        headerStyle: { backgroundColor: Colors[colorScheme].background },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontSize: 20, fontWeight: '800', color: Colors[colorScheme].text },
+      }}>
       {TABS.map(({ name, key, icon }) => (
         <Tabs.Screen
           key={name}

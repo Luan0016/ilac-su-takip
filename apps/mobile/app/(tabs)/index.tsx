@@ -7,7 +7,9 @@ import { CupButtons } from '@/src/components/CupButtons';
 import { DoseCard } from '@/src/components/DoseCard';
 import { LowStockBanner } from '@/src/components/LowStockBanner';
 import { NotificationBanner } from '@/src/components/NotificationBanner';
-import { Body, Card, Screen, Title } from '@/src/components/ui';
+import { View } from 'react-native';
+
+import { Body, Card, Screen, Title, useThemeColors } from '@/src/components/ui';
 import { WaterRing } from '@/src/components/WaterRing';
 import { clearDoseStatus, setDoseStatus, useDoseLogs } from '@/src/db/repo/doses';
 import { useMedications } from '@/src/db/repo/medications';
@@ -32,11 +34,26 @@ export default function TodayScreen() {
   const water = useWaterToday(now);
   const lowStock = meds.filter((m) => isLowStock(m, schedules.filter((s) => s.medicationId === m.id), logs, now));
 
+  const c = useThemeColors();
+  const takenCount = doses.filter((d) => d.log?.status === 'taken').length;
+
   if (!water.settings.onboarded) return <Redirect href="/onboarding" />;
 
   return (
     <Screen>
-      <Title>{now.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}</Title>
+      <Card style={{ backgroundColor: c.tint, borderColor: c.tint }}>
+        <Body style={{ color: c.onTint, opacity: 0.85 }}>{now.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}</Body>
+        <Title>
+          <Body style={{ color: c.onTint, fontSize: 24, fontWeight: '800' }}>
+            {doses.length === 0 ? t('today.noPlan') : t('today.progress', { taken: takenCount, total: doses.length })}
+          </Body>
+        </Title>
+        {doses.length > 0 && (
+          <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' }}>
+            <View style={{ height: 8, width: `${Math.round((takenCount / doses.length) * 100)}%`, backgroundColor: c.onTint }} />
+          </View>
+        )}
+      </Card>
       <NotificationBanner />
       <LowStockBanner meds={lowStock} />
       {doses.length === 0 && <Body muted>{t('today.empty')}</Body>}

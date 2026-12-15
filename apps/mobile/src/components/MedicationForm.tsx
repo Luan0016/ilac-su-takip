@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { todayIso } from '@/src/dates';
+import { DateField, TimeField, TimeList } from './pickers';
 import { Body, Button, Chip, ErrorText, Field, Row } from './ui';
+
+const INTERVAL_HOURS = [4, 6, 8, 12, 24];
 
 export const MED_COLORS = ['#1F6FEB', '#E4572E', '#2E7D32', '#8E44AD', '#F2A900', '#00838F'];
 
@@ -176,14 +179,25 @@ export function MedicationForm({ initial, onSubmit }: Props) {
           )}
           {values.planType === 'interval' ? (
             <>
-              <Field label={t('meds.intervalHours')} value={values.intervalHours} onChangeText={set('intervalHours')} keyboardType="number-pad" error={errors.intervalHours} />
-              <Field label={t('meds.anchorTime')} value={values.anchorTime} onChangeText={set('anchorTime')} placeholder="08:00" error={errors.anchorTime} />
+              <Body muted>{t('meds.intervalHours')}</Body>
+              <Row>
+                {INTERVAL_HOURS.map((h) => (
+                  <Chip key={h} label={t('meds.everyHours', { count: h })} selected={values.intervalHours === String(h)} onPress={() => set('intervalHours')(String(h))} />
+                ))}
+              </Row>
+              {errors.intervalHours ? <ErrorText>{errors.intervalHours}</ErrorText> : null}
+              <TimeField label={t('meds.anchorTime')} value={values.anchorTime} onChange={set('anchorTime')} error={errors.anchorTime} />
             </>
           ) : (
-            <Field label={t('meds.times')} value={values.times} onChangeText={set('times')} placeholder="08:00, 20:00" error={errors.times} />
+            <TimeList
+              label={t('meds.times')}
+              times={values.times.split(',').map((x) => x.trim()).filter(Boolean)}
+              onChange={(times) => set('times')(times.join(', '))}
+              error={errors.times}
+            />
           )}
-          <Field label={t('meds.startDate')} value={values.startDate} onChangeText={set('startDate')} error={errors.startDate} />
-          <Field label={t('meds.endDate')} value={values.endDate} onChangeText={set('endDate')} error={errors.endDate} />
+          <DateField label={t('meds.startDate')} value={values.startDate} onChange={set('startDate')} error={errors.startDate} />
+          <DateField label={t('meds.endDate')} value={values.endDate} onChange={set('endDate')} error={errors.endDate} optional />
         </>
       )}
 

@@ -1,33 +1,36 @@
-const tintColorLight = '#1F6FEB';
-const tintColorDark = '#58A6FF';
+// Calm health palette: teal primary on soft grey, white surfaces. Dark mode mirrors it.
+const tintColorLight = '#0F8B8D';
+const tintColorDark = '#4FD1C5';
 
 export default {
   light: {
-    text: '#111418',
-    muted: '#5B6573',
-    background: '#FFFFFF',
-    card: '#F3F5F8',
-    border: '#D5DAE1',
+    text: '#13212B',
+    muted: '#5F6F7D',
+    background: '#F2F5F8',
+    card: '#FFFFFF',
+    border: '#DCE3EA',
     tint: tintColorLight,
+    tintSoft: '#E3F4F4',
     onTint: '#FFFFFF',
-    danger: '#C62828',
-    success: '#2E7D32',
-    warning: '#B26A00',
-    tabIconDefault: '#ccc',
+    danger: '#C93B3B',
+    success: '#1E8E5A',
+    warning: '#B76E00',
+    tabIconDefault: '#9AA8B5',
     tabIconSelected: tintColorLight,
   },
   dark: {
-    text: '#F0F3F6',
-    muted: '#9AA4B2',
-    background: '#0D1117',
-    card: '#161B22',
-    border: '#30363D',
+    text: '#EAF1F5',
+    muted: '#93A4B3',
+    background: '#0B1418',
+    card: '#14222A',
+    border: '#243641',
     tint: tintColorDark,
-    onTint: '#0D1117',
+    tintSoft: '#173A3D',
+    onTint: '#0B1418',
     danger: '#FF7B72',
-    success: '#56D364',
-    warning: '#E3B341',
-    tabIconDefault: '#ccc',
+    success: '#4ADE80',
+    warning: '#F5B544',
+    tabIconDefault: '#5F7383',
     tabIconSelected: tintColorDark,
   },
 };

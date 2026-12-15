@@ -99,8 +99,8 @@ export function Chip({ label, selected, onPress, color }: { label: string; selec
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, { borderColor: selected ? c.tint : c.border, borderWidth: selected ? 2 : 1, backgroundColor: color ?? (selected ? c.tint : c.card) }]}>
-      <Text style={{ color: color ? '#FFFFFF' : selected ? c.onTint : c.text, fontWeight: selected ? '600' : '400' }}>{label}</Text>
+      style={[styles.chip, { borderColor: selected ? c.tint : c.border, borderWidth: selected ? 2 : 1, backgroundColor: color ?? (selected ? c.tintSoft : c.card) }]}>
+      <Text style={{ color: color ? '#FFFFFF' : selected ? c.tint : c.text, fontWeight: selected ? '700' : '500' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -117,15 +117,26 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   screenContent: { padding: 16, gap: 12 },
-  title: { fontSize: 20, fontWeight: '700' },
-  body: { fontSize: 16 },
-  field: { gap: 4 },
-  label: { fontSize: 14 },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
+  title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.3 },
+  body: { fontSize: 16, lineHeight: 22 },
+  field: { gap: 6 },
+  label: { fontSize: 14, fontWeight: '500' },
+  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, minHeight: 52, fontSize: 16 },
   error: { fontSize: 13 },
-  button: { borderWidth: 1, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
-  buttonText: { fontSize: 16, fontWeight: '600' },
-  chip: { borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, minHeight: 40, minWidth: 40, justifyContent: 'center', alignItems: 'center' },
+  button: { borderWidth: 1.5, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center', minHeight: 50, justifyContent: 'center' },
+  buttonText: { fontSize: 16, fontWeight: '700' },
+  chip: { borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16, minHeight: 40, minWidth: 40, justifyContent: 'center', alignItems: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
-  card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 8 },
+  // Soft elevation instead of hard borders: cards read as surfaces on the grey background.
+  card: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18,
+    padding: 16,
+    gap: 10,
+    shadowColor: '#0B2530',
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
 });

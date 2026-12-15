@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable } from 'react-native';
 
 import { CupButtons } from '@/src/components/CupButtons';
-import { Body, Button, Card, ErrorText, Field, Row, Screen, Title } from '@/src/components/ui';
+import { TimeField } from '@/src/components/pickers';
+import { Body, Button, Card, Chip, ErrorText, Field, Row, Screen, Title } from '@/src/components/ui';
+
+const WATER_INTERVALS = [30, 60, 90, 120, 180];
 import { WaterRing } from '@/src/components/WaterRing';
 import { hhmm } from '@/src/dates';
 import { addWater, deleteWater, saveWaterSettings, useWaterToday } from '@/src/db/repo/water';
@@ -78,9 +81,14 @@ function WaterSettingsForm({ settings }: { settings: ReturnType<typeof useWaterT
     <Card>
       <Title>{t('water.settings')}</Title>
       <Field label={t('water.dailyGoal')} value={form.dailyGoalMl} onChangeText={set('dailyGoalMl')} keyboardType="number-pad" />
-      <Field label={t('water.wakeTime')} value={form.wakeTime} onChangeText={set('wakeTime')} />
-      <Field label={t('water.sleepTime')} value={form.sleepTime} onChangeText={set('sleepTime')} />
-      <Field label={t('water.interval')} value={form.intervalMinutes} onChangeText={set('intervalMinutes')} keyboardType="number-pad" />
+      <TimeField label={t('water.wakeTime')} value={form.wakeTime} onChange={set('wakeTime')} />
+      <TimeField label={t('water.sleepTime')} value={form.sleepTime} onChange={set('sleepTime')} />
+      <Body muted>{t('water.interval')}</Body>
+      <Row>
+        {WATER_INTERVALS.map((m) => (
+          <Chip key={m} label={t('water.everyMinutes', { count: m })} selected={form.intervalMinutes === String(m)} onPress={() => set('intervalMinutes')(String(m))} />
+        ))}
+      </Row>
       <Field label={t('water.cupSizes')} value={form.cupSizesMl} onChangeText={set('cupSizesMl')} />
       {error && <ErrorText>{t('common.invalid')}</ErrorText>}
       <Button title={saved ? '✓' : t('common.save')} onPress={save} />
