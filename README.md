@@ -62,6 +62,14 @@ maestro test apps/mobile/.maestro/demo-flow.yaml
 
 Hazır: ilaç ekleme/düzenleme/arşivleme, 3 plan tipi, Bugün ekranında doz işaretleme, türetilmiş stok ve kalan gün, düşük stok uyarısı, su takibi ve ayarları, geçmiş, onboarding, kayıt/giriş.
 
-Sıradaki (M2): bildirimler (ilaç, su, reçete yenileme), kaçırılan doz tespiti, senkronizasyon.
+## Durum (M2, Aralık 2026)
+
+Eklenenler: yerel bildirimler (ilaç saatleri, su, reçete yenileme; en fazla 60 planlı bildirim, 3 gün ileri), kaçırılan doz tespiti ("Kaçırıldı"), cihazlar arası senkronizasyon (`/sync/push`, `/sync/pull`), son 7 gün uyum yüzdesi ve `GET /stats/adherence`, hesap silme (`DELETE /me`) ve veri dışa aktarma (`GET /me/export`), Render yapılandırması (`render.yaml`).
+
+Veri modeli ve senkronizasyon kuralları: [docs/veri-modeli.md](docs/veri-modeli.md)
+
+**Canlıya alma (Render + Neon):** Neon'da AB (Frankfurt) bölgesinde bir Postgres oluştur → Render'da "New Blueprint" ile bu depoyu seç (`render.yaml`) → `DATABASE_URL` olarak Neon bağlantı adresini gir. Swagger yalnızca geliştirme ortamında açıktır.
+
+Kapsam dışı (mezuniyet sonrası): İngilizce dil, Geçmiş grafikleri, bildirimden "Aldım/Ertele", mağaza yayını.
 
 > Bu uygulama tıbbi tavsiye vermez.
