@@ -1,3 +1,4 @@
+import type { PullResult, PushResult, SyncChanges } from '@ilac/shared';
 import { useSession, type Session } from '../store/session';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
@@ -70,4 +71,6 @@ export const api = {
     await clear();
   },
   me: () => request<{ id: string; email: string; locale: string }>('/me', { auth: true }),
+  syncPush: (changes: SyncChanges) => request<PushResult>('/sync/push', { method: 'POST', body: changes, auth: true }),
+  syncPull: (since: string | null) => request<PullResult>(`/sync/pull${since ? `?since=${encodeURIComponent(since)}` : ''}`, { auth: true }),
 };

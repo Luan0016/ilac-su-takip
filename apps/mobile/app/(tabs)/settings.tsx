@@ -7,11 +7,15 @@ import { api } from '@/src/api/client';
 import { Body, Button, Card, Row, Screen, Title } from '@/src/components/ui';
 import { seedDemo } from '@/src/db/seed-demo';
 import { useSession } from '@/src/store/session';
+import { syncNow, useLastSync } from '@/src/sync/sync';
 
 export default function SettingsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const session = useSession((s) => s.session);
   const [demoLoaded, setDemoLoaded] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState(false);
+  const lastSync = useLastSync();
 
   return (
     <Screen>
@@ -20,6 +24,20 @@ export default function SettingsScreen() {
         {session ? (
           <>
             <Body>{t('settings.signedInAs', { email: session.user.email })}</Body>
+            <Body muted>{lastSync ? t('settings.lastSync', { time: new Date(lastSync).toLocaleString(i18n.language) }) : t('settings.neverSynced')}</Body>
+            {syncError && <Body style={{ color: '#C62828' }}>{t('settings.syncFailed')}</Body>}
+            <Button
+              title={syncing ? t('common.loading') : t('settings.syncNow')}
+              variant="secondary"
+              disabled={syncing}
+              onPress={() => {
+                setSyncing(true);
+                setSyncError(false);
+                syncNow()
+                  .catch(() => setSyncError(true))
+                  .finally(() => setSyncing(false));
+              }}
+            />
             <Button title={t('settings.logout')} variant="secondary" onPress={() => void api.logout()} />
           </>
         ) : (

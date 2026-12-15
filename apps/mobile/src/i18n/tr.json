@@ -95,7 +95,11 @@
     "disclaimer": "Bu uygulama tıbbi tavsiye vermez. İlaç kullanımınızla ilgili kararlar için doktorunuza veya eczacınıza danışın.",
     "version": "Sürüm {{version}}",
     "loadDemo": "Demo verisi yükle",
-    "demoLoaded": "Demo verisi yüklendi"
+    "demoLoaded": "Demo verisi yüklendi",
+    "syncNow": "Şimdi senkronize et",
+    "lastSync": "Son senkron: {{time}}",
+    "neverSynced": "Henüz senkronize edilmedi",
+    "syncFailed": "Senkronizasyon başarısız. İnternet bağlantını kontrol et."
   },
   "auth": {
     "email": "E-posta",

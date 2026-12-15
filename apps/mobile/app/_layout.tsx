@@ -13,6 +13,7 @@ import { db, ensureWaterSettings, openDb } from '@/src/db/client';
 import { markMissed } from '@/src/db/repo/doses';
 import { useReminders } from '@/src/notifications/useReminders';
 import { useSession } from '@/src/store/session';
+import { useSync } from '@/src/sync/sync';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -46,6 +47,7 @@ function Root() {
   const [ready, setReady] = useState(false);
   const colorScheme = useColorScheme();
   useReminders(ready, markMissed);
+  useSync(ready);
   useEffect(() => {
     if (ready) markMissed();
   }, [ready]);

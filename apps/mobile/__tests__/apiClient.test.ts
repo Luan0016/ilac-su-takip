@@ -52,6 +52,19 @@ it('on refresh failure clears session', async () => {
   expect(useSession.getState().session).toBeNull();
 });
 
+it('syncPush posts the changes and syncPull sends the cursor, both with the access token', async () => {
+  useSession.setState({ session: session(1) });
+  fetchMock.mockResolvedValueOnce(json(200, { accepted: 1, rejected: [] })).mockResolvedValueOnce(json(200, { cursor: 'c2' }));
+
+  await expect(api.syncPush({ medications: [] } as never)).resolves.toEqual({ accepted: 1, rejected: [] });
+  expect(fetchMock.mock.calls[0][0]).toMatch(/\/sync\/push$/);
+  expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer access-1' } });
+
+  await api.syncPull('2026-12-15T10:00:00.000Z');
+  expect(fetchMock.mock.calls[1][0]).toMatch(/\/sync\/pull\?since=2026-12-15T10%3A00%3A00.000Z$/);
+  expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer access-1');
+});
+
 it('maps a 409 on register to an ApiError with status', async () => {
   fetchMock.mockResolvedValueOnce(json(409, { message: 'Email already registered' }));
   await expect(api.register('a@b.com', 'correct-horse', true)).rejects.toMatchObject({ status: 409 });
