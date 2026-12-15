@@ -18,4 +18,18 @@ describe('GET /health', () => {
     const res = await request(app.getHttpServer()).get('/health').expect(200);
     expect(res.body).toEqual({ status: 'ok', db: 'ok' });
   });
+
+  it('allows CORS only for origins listed in CORS_ORIGINS', async () => {
+    const preflight = (origin: string) =>
+      request(app.getHttpServer())
+        .options('/auth/login')
+        .set('Origin', origin)
+        .set('Access-Control-Request-Method', 'POST');
+    const allowed = await preflight('http://localhost:8081');
+    expect(allowed.headers['access-control-allow-origin']).toBe(
+      'http://localhost:8081',
+    );
+    const other = await preflight('https://evil.example');
+    expect(other.headers['access-control-allow-origin']).toBeUndefined();
+  });
 });

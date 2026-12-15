@@ -9,7 +9,7 @@ import 'react-native-reanimated';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import migrations from '@/drizzle/migrations';
-import { db, ensureWaterSettings } from '@/src/db/client';
+import { db, ensureWaterSettings, openDb } from '@/src/db/client';
 import { useSession } from '@/src/store/session';
 
 export { ErrorBoundary } from 'expo-router';
@@ -19,6 +19,27 @@ export const unstable_settings = { anchor: '(tabs)' };
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [open, setOpen] = useState(false);
+  const [openError, setOpenError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    openDb().then(() => setOpen(true), setOpenError);
+  }, []);
+
+  if (openError) return <DbError message={openError.message} />;
+  return open ? <Root /> : null;
+}
+
+function DbError({ message }: { message: string }) {
+  SplashScreen.hideAsync();
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+      <Text>Veritabanı hazırlanamadı: {message}</Text>
+    </View>
+  );
+}
+
+function Root() {
   const { success, error } = useMigrations(db, migrations);
   const [ready, setReady] = useState(false);
   const colorScheme = useColorScheme();
@@ -30,14 +51,7 @@ export default function RootLayout() {
       .finally(() => SplashScreen.hideAsync());
   }, [success]);
 
-  if (error) {
-    SplashScreen.hideAsync();
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
-        <Text>Veritabanı hazırlanamadı: {error.message}</Text>
-      </View>
-    );
-  }
+  if (error) return <DbError message={error.message} />;
   if (!ready) return null;
 
   return (
