@@ -23,7 +23,9 @@
     "skipped": "Atlandı",
     "missed": "Kaçırıldı",
     "lowStock": "Stok azalıyor: {{names}}",
-    "water": "Su"
+    "water": "Su Tüketimi",
+    "title": "Bugünkü İlaçlar",
+    "all": "Tümü"
   },
   "meds": {
     "title": "İlaçlar",
