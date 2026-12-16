@@ -19,9 +19,9 @@ export function CupButtons({ sizes, onAdd }: { sizes: number[]; onAdd: (ml: numb
     <View style={{ gap: 8 }}>
       <Row>
         {sizes.map((ml) => (
-          <Button key={ml} title={`${ml} ml`} variant="secondary" onPress={() => onAdd(ml)} />
+          <Button key={ml} title={`${ml} ml`} icon="local_drink" variant="secondary" onPress={() => onAdd(ml)} style={{ flexGrow: 1 }} />
         ))}
-        <Button title={t('water.custom')} variant="secondary" onPress={() => setCustom(custom === null ? '' : null)} />
+        <Button title={t('water.custom')} icon="edit" variant="secondary" onPress={() => setCustom(custom === null ? '' : null)} style={{ flexGrow: 1 }} />
       </Row>
       {custom !== null && (
         <Row>
