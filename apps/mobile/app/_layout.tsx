@@ -1,13 +1,19 @@
 import '@/src/i18n';
 
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
+
+// Navigation chrome (headers, back arrows, screen backgrounds) in the app's single dark theme.
+const NAV_THEME = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, primary: Colors.dark.tint, background: Colors.dark.background, card: Colors.dark.background, text: Colors.dark.text, border: Colors.dark.border },
+};
 import migrations from '@/drizzle/migrations';
 import { db, ensureWaterSettings, openDb } from '@/src/db/client';
 import { markMissed } from '@/src/db/repo/doses';
@@ -45,7 +51,6 @@ function DbError({ message }: { message: string }) {
 function Root() {
   const { success, error } = useMigrations(db, migrations);
   const [ready, setReady] = useState(false);
-  const colorScheme = useColorScheme();
   useReminders(ready, markMissed);
   useSync(ready);
   useEffect(() => {
@@ -63,7 +68,7 @@ function Root() {
   if (!ready) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={NAV_THEME}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
