@@ -35,7 +35,7 @@ export default function WaterScreen() {
               accessibilityRole="button"
               accessibilityHint={t('water.deleteHint')}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
-              <Icon name="water_drop" size={20} color={c.accentBlue} />
+              <Icon name="water_drop" size={20} color={c.water} />
               <Text style={{ color: c.text, flex: 1 }}>{hhmm(new Date(l.loggedAt))}</Text>
               <Text style={{ color: c.text, fontWeight: '700' }}>{`${l.amountMl} ml`}</Text>
             </Pressable>

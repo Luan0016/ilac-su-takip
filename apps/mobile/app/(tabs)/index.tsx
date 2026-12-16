@@ -38,13 +38,13 @@ export default function TodayScreen() {
 
   return (
     <Screen>
-      <View style={[styles.hero, { backgroundColor: c.accentBlue }]}>
-        <Text style={{ color: '#DDF3FF' }}>{now.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
+      <View style={[styles.hero, { backgroundColor: c.hero }]}>
+        <Text style={{ color: c.heroText, opacity: 0.8 }}>{now.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Icon name="medication" size={28} color="#FFFFFF" />
-          <Text style={styles.heroText}>{doses.length === 0 ? t('today.noPlan') : t('today.progress', { taken: takenCount, total: doses.length })}</Text>
+          <Icon name="medication" size={28} color={c.heroText} />
+          <Text style={[styles.heroText, { color: c.heroText }]}>{doses.length === 0 ? t('today.noPlan') : t('today.progress', { taken: takenCount, total: doses.length })}</Text>
         </View>
-        {doses.length > 0 && <ProgressBar value={takenCount / doses.length} color="#FFFFFF" />}
+        {doses.length > 0 && <ProgressBar value={takenCount / doses.length} color={c.heroText} track="rgba(255,255,255,0.22)" />}
       </View>
 
       <NotificationBanner />
@@ -77,7 +77,7 @@ export default function TodayScreen() {
       <Pressable accessibilityRole="button" onPress={() => router.navigate('/water')}>
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <IconBadge icon="water_drop" color={c.accentBlue} />
+            <IconBadge icon="water_drop" color={c.water} />
             <View style={{ flex: 1 }}>
               <Text style={{ color: c.text, fontWeight: '700', fontSize: 16 }}>{t('today.water')}</Text>
               <Text style={{ color: c.muted }}>{t('water.progress', { total: water.totalMl, goal: waterGoal })}</Text>
@@ -95,6 +95,6 @@ export default function TodayScreen() {
 
 const styles = {
   hero: { borderRadius: 18, padding: 18, gap: 10 },
-  heroText: { color: '#FFFFFF', fontSize: 22, fontWeight: '800' as const },
+  heroText: { fontSize: 22, fontWeight: '800' as const },
   pill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
 };
