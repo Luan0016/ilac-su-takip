@@ -28,7 +28,7 @@ it('submits parsed values: doseAmount number, times ["08:00","20:00"]', async ()
   await fireEvent.changeText(screen.getByLabelText('İlaç adı'), 'Parol');
   await fireEvent.changeText(screen.getByLabelText('Her alımda miktar'), '1,5');
   await next();
-  await fireEvent.changeText(screen.getByLabelText('Saatler (virgülle, ör. 08:00, 20:00)'), '08:00, 20:00');
+  await fireEvent.changeText(screen.getByLabelText('Saatler'), '08:00, 20:00');
   await next();
   await fireEvent.changeText(screen.getByLabelText('Elindeki miktar'), '20');
   await fireEvent.press(screen.getByText('Kaydet'));
@@ -53,7 +53,7 @@ it('prefills fields when editing', async () => {
   );
   expect(screen.getByDisplayValue('Coraspin')).toBeTruthy();
   await next();
-  expect(screen.getByDisplayValue('8')).toBeTruthy();
+  expect(screen.getByRole('button', { name: '8 saatte bir', selected: true })).toBeTruthy();
   await next();
   await fireEvent.press(screen.getByText('Kaydet'));
   expect(onSubmit.mock.calls[0][1]).toEqual([{ type: 'interval', times: [], weekdays: [], intervalHours: 8, anchorTime: '06:00' }]);

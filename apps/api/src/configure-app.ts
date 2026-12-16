@@ -12,6 +12,7 @@ export function configureApp(app: INestApplication) {
     .filter(Boolean);
   if (origins.length > 0) app.enableCors({ origin: origins });
   app.useGlobalPipes(new StandardSchemaValidationPipe({ transform: true }));
+  if (process.env.NODE_ENV === 'production') return; // API docs only outside production
   const config = new DocumentBuilder()
     .setTitle('İlaç ve Su Takip API')
     .setVersion('0.1.0')

@@ -28,7 +28,7 @@ it('pending card shows time and Aldım/Atla; pressing Aldım calls onTake', asyn
   expect(screen.getByText('08:00')).toBeTruthy();
   expect(screen.getByText('Parol')).toBeTruthy();
   expect(screen.queryByText('gecikti')).toBeNull();
-  await fireEvent.press(screen.getByText('Aldım'));
+  await fireEvent.press(screen.getByLabelText('Aldım'));
   expect(h.onTake).toHaveBeenCalledTimes(1);
   await fireEvent.press(screen.getByText('Atla'));
   expect(h.onSkip).toHaveBeenCalledTimes(1);
@@ -43,8 +43,8 @@ it('taken card shows taken time and Geri al', async () => {
   };
   await render(<DoseCard dose={dose} now={at(9)} {...h} />);
   expect(screen.getByText('08:12 alındı')).toBeTruthy();
-  expect(screen.queryByText('Aldım')).toBeNull();
-  await fireEvent.press(screen.getByText('Geri al'));
+  expect(screen.queryByLabelText('Aldım')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Geri al'));
   expect(h.onUndo).toHaveBeenCalledTimes(1);
 });
 
@@ -56,7 +56,21 @@ it('skipped card shows Atlandı and Geri al', async () => {
   };
   await render(<DoseCard dose={dose} now={at(9)} {...handlers()} />);
   expect(screen.getByText('Atlandı')).toBeTruthy();
-  expect(screen.getByText('Geri al')).toBeTruthy();
+  expect(screen.getByLabelText('Geri al')).toBeTruthy();
+});
+
+it('missed card shows Kaçırıldı and still allows Aldım', async () => {
+  const h = handlers();
+  const dose: DayDose = {
+    medication: med,
+    scheduledAt: at(8),
+    log: { id: 'l1', medicationId: 'm1', scheduledAt: at(8).toISOString(), status: 'missed', takenAt: null, snoozedUntil: null },
+  };
+  await render(<DoseCard dose={dose} now={at(12)} {...h} />);
+  expect(screen.getByText('Kaçırıldı')).toBeTruthy();
+  expect(screen.queryByLabelText('Geri al')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Aldım'));
+  expect(h.onTake).toHaveBeenCalledTimes(1);
 });
 
 it('pending card past its time shows "gecikti"', async () => {

@@ -33,3 +33,18 @@ describe('GET /health', () => {
     expect(other.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
+
+describe('production mode', () => {
+  it('docs_hidden_in_production', async () => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    const prodApp = await createTestApp();
+    try {
+      await request(prodApp.getHttpServer()).get('/docs-json').expect(404);
+      await request(prodApp.getHttpServer()).get('/health').expect(200);
+    } finally {
+      process.env.NODE_ENV = previous;
+      await prodApp.close();
+    }
+  });
+});

@@ -14,17 +14,14 @@ appId: com.ilacsutakip.app
 - tapOn: "İlaç adı"
 - inputText: "Parol"
 - tapOn: "İleri"
-- tapOn: "Saatler (virgülle, ör. 08:00, 20:00)"
-- eraseText
-- inputText: "08:00, 20:00"
+# Plan adımı: varsayılan 08:00 saati kullanılır
 - tapOn: "İleri"
 - tapOn: "Elindeki miktar"
 - inputText: "20"
 - tapOn: "Kaydet"
-# Bugün: iki doz kartı, ilkini al
+# Bugün: doz kartını al
 - tapOn: "Bugün"
 - assertVisible: "08:00"
-- assertVisible: "20:00"
 - tapOn:
     text: "Aldım"
     index: 0

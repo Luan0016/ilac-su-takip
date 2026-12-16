@@ -3,6 +3,19 @@ import { integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlit
 
 // Days are 'YYYY-MM-DD'; instants are ISO 8601 UTC text. Column names mirror the shared types.
 
+// Change tracking for sync: rows are soft-deleted (deleted_at) and marked dirty until pushed.
+// The constant default is required by SQLite's ADD COLUMN; repos always write a real time.
+const syncColumns = () => ({
+  updatedAt: text('updated_at').notNull().default('1970-01-01T00:00:00.000Z'),
+  deletedAt: text('deleted_at'),
+  dirty: integer('dirty', { mode: 'boolean' }).notNull().default(true),
+});
+
+export const syncState = sqliteTable('sync_state', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});
+
 export const medications = sqliteTable('medications', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
@@ -18,6 +31,7 @@ export const medications = sqliteTable('medications', {
   stockSetAt: text('stock_set_at').notNull(),
   refillThresholdDays: integer('refill_threshold_days').notNull().default(7),
   archivedAt: text('archived_at'),
+  ...syncColumns(),
 });
 
 export const schedules = sqliteTable('schedules', {
@@ -30,6 +44,7 @@ export const schedules = sqliteTable('schedules', {
   weekdays: text('weekdays', { mode: 'json' }).$type<number[]>().notNull(),
   intervalHours: integer('interval_hours'),
   anchorTime: text('anchor_time'),
+  ...syncColumns(),
 });
 
 export const doseLogs = sqliteTable(
@@ -43,6 +58,7 @@ export const doseLogs = sqliteTable(
     status: text('status').$type<DoseStatus>().notNull(),
     takenAt: text('taken_at'),
     snoozedUntil: text('snoozed_until'),
+    ...syncColumns(),
   },
   (t) => [uniqueIndex('dose_logs_med_time').on(t.medicationId, t.scheduledAt)],
 );
@@ -51,6 +67,7 @@ export const waterLogs = sqliteTable('water_logs', {
   id: text('id').primaryKey(),
   amountMl: integer('amount_ml').notNull(),
   loggedAt: text('logged_at').notNull(),
+  ...syncColumns(),
 });
 
 export const waterSettings = sqliteTable('water_settings', {
@@ -62,4 +79,5 @@ export const waterSettings = sqliteTable('water_settings', {
   cupSizesMl: text('cup_sizes_ml', { mode: 'json' }).$type<number[]>().notNull(),
   enabled: integer('enabled', { mode: 'boolean' }).notNull(),
   onboarded: integer('onboarded', { mode: 'boolean' }).notNull().default(false),
+  ...syncColumns(),
 });

@@ -2,14 +2,15 @@ import { registerSchema } from '@ilac/shared';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Switch } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { api } from '@/src/api/client';
 import { authErrorKey } from '@/src/api/errors';
-import { Body, Button, ErrorText, Field, Row, Screen } from '@/src/components/ui';
+import { Body, Button, ErrorText, Field, Icon, Screen, useThemeColors } from '@/src/components/ui';
 
 export default function RegisterScreen() {
   const { t } = useTranslation();
+  const c = useThemeColors();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [consent, setConsent] = useState(false);
@@ -36,14 +37,26 @@ export default function RegisterScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('auth.registerTitle') }} />
-      <Field label={t('auth.email')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-      <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
-      <Row style={{ flexWrap: 'nowrap' }}>
-        <Switch value={consent} onValueChange={setConsent} accessibilityLabel={t('auth.consent')} />
-        <Body style={{ flex: 1 }}>{t('auth.consent')}</Body>
-      </Row>
+      <View style={{ alignItems: 'center', gap: 8, paddingVertical: 12 }}>
+        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: c.tintSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="shield_person" size={56} />
+        </View>
+        <Text style={{ color: c.text, fontSize: 22, fontWeight: '800' }}>{t('auth.registerHeading')}</Text>
+        <Body muted style={{ textAlign: 'center' }}>{t('auth.registerSubtitle')}</Body>
+      </View>
+      <Field label={t('auth.email')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" icon="mail" />
+      <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" icon="lock" />
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: consent }}
+        accessibilityLabel={t('auth.consent')}
+        onPress={() => setConsent(!consent)}
+        style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+        <Icon name={consent ? 'check_box' : 'check_box_outline_blank'} color={consent ? c.tint : c.muted} />
+        <Body style={{ flex: 1, fontSize: 14 }}>{t('auth.consent')}</Body>
+      </Pressable>
       {error && <ErrorText>{error}</ErrorText>}
-      <Button title={t('auth.registerTitle')} onPress={submit} disabled={busy} />
+      <Button title={t('auth.registerTitle')} icon="person_add" onPress={submit} disabled={busy} />
     </Screen>
   );
 }

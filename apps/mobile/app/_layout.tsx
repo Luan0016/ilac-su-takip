@@ -1,16 +1,29 @@
 import '@/src/i18n';
+import { hydrateLanguage } from '@/src/i18n/language';
 
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
+import Colors, { type ThemeMode } from '@/constants/Colors';
+import { useTheme } from '@/src/store/theme';
+
+// Navigation chrome (headers, back arrows, screen backgrounds) in the picked theme's colors.
+const navTheme = (mode: ThemeMode) => {
+  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+  const c = Colors[mode];
+  return { ...base, colors: { ...base.colors, primary: c.tint, background: c.background, card: c.background, text: c.text, border: c.border } };
+};
 import migrations from '@/drizzle/migrations';
 import { db, ensureWaterSettings, openDb } from '@/src/db/client';
+import { markMissed } from '@/src/db/repo/doses';
+import { useReminders } from '@/src/notifications/useReminders';
 import { useSession } from '@/src/store/session';
+import { useSync } from '@/src/sync/sync';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -42,11 +55,16 @@ function DbError({ message }: { message: string }) {
 function Root() {
   const { success, error } = useMigrations(db, migrations);
   const [ready, setReady] = useState(false);
-  const colorScheme = useColorScheme();
+  const mode = useTheme((s) => s.mode);
+  useReminders(ready, markMissed);
+  useSync(ready);
+  useEffect(() => {
+    if (ready) markMissed();
+  }, [ready]);
 
   useEffect(() => {
     if (!success) return;
-    Promise.all([ensureWaterSettings(), useSession.getState().hydrate()])
+    Promise.all([ensureWaterSettings(), useSession.getState().hydrate(), useTheme.getState().hydrate(), hydrateLanguage()])
       .then(() => setReady(true))
       .finally(() => SplashScreen.hideAsync());
   }, [success]);
@@ -55,7 +73,8 @@ function Root() {
   if (!ready) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navTheme(mode)}>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
