@@ -95,7 +95,7 @@ Veri modeli ve senkronizasyon kuralları: [docs/veri-modeli.md](docs/veri-modeli
 **Canlıya alma (Render + Neon):** Neon'da AB (Frankfurt) bölgesinde bir Postgres oluştur → Render'da "New Blueprint" ile bu depoyu seç (`render.yaml`) → `DATABASE_URL` olarak Neon bağlantı adresini gir. Swagger yalnızca geliştirme ortamında açıktır.
 
 **Bilinen sınırlar:**
-- Expo Go'da bildirimler uygulama arka plandayken gelir. Tamamen kapalıyken gelmesi için development veya preview build (APK) gerekir.
+- Bildirimler uygulama tamamen kapalıyken de gelir (Samsung Android, Expo Go ile denendi). Ayarlar'dan "Durmaya zorla" yapılırsa Android planlı bildirimleri siler; uygulama tekrar açılınca yeniden kurulur.
 - Tarayıcı sürümü yalnızca demo içindir: bildirim yoktur, oturum sayfa yenilenince kapanır.
 
 **Kapsam dışı (mezuniyet sonrası):**
