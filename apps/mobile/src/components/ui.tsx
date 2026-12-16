@@ -180,10 +180,10 @@ export function Divider() {
   return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border }} />;
 }
 
-export function ProgressBar({ value, color }: { value: number; color?: string }) {
+export function ProgressBar({ value, color, track }: { value: number; color?: string; track?: string }) {
   const c = useThemeColors();
   return (
-    <View style={[styles.track, { backgroundColor: c.border }]}>
+    <View style={[styles.track, { backgroundColor: track ?? c.border }]}>
       <View style={[styles.fill, { width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%`, backgroundColor: color ?? c.tint }]} />
     </View>
   );

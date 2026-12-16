@@ -56,7 +56,7 @@ export default function HistoryScreen() {
           ))}
           {waterMl > 0 && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Icon name="water_drop" size={20} color={c.accentBlue} />
+              <Icon name="water_drop" size={20} color={c.water} />
               <Text style={{ color: c.muted }}>{t('history.water', { total: waterMl })}</Text>
             </View>
           )}

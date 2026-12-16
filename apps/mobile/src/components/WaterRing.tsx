@@ -32,7 +32,7 @@ export function WaterRing({ totalMl, goalMl, size = 'lg' }: { totalMl: number; g
           transform={`rotate(-90 ${px / 2} ${px / 2})`}
         />
       </Svg>
-      {size === 'lg' && <Icon name="water_drop" size={30} color={c.accentBlue} />}
+      {size === 'lg' && <Icon name="water_drop" size={30} color={c.water} />}
       <Body style={{ fontSize: size === 'lg' ? 32 : 18, fontWeight: '700' }}>{t('common.percent', { value: percent })}</Body>
       <Body muted style={{ fontSize: size === 'lg' ? 14 : 11 }}>{t('water.progress', { total: totalMl, goal: goalMl })}</Body>
     </View>
