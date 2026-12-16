@@ -79,3 +79,11 @@ it('maps a 409 on register to an ApiError with status', async () => {
   await expect(api.register('a@b.com', 'correct-horse', true)).rejects.toMatchObject({ status: 409 });
   expect(useSession.getState().session).toBeNull();
 });
+
+it('exportData fetches /me/export with the access token', async () => {
+  useSession.setState({ session: session(1) });
+  fetchMock.mockResolvedValueOnce(json(200, { user: { email: 'a@b.com' }, medications: [] }));
+  await expect(api.exportData()).resolves.toEqual({ user: { email: 'a@b.com' }, medications: [] });
+  expect(fetchMock.mock.calls[0][0]).toMatch(/\/me\/export$/);
+  expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer access-1');
+});

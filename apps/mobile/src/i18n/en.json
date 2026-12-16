@@ -119,7 +119,9 @@
     "deleteConfirm": "Your account and all your data on the server will be permanently deleted. Data on this device stays. Are you sure?",
     "lastSync": "Last sync: {{time}}",
     "neverSynced": "Not synced yet",
-    "syncFailed": "Sync failed. Check your internet connection."
+    "syncFailed": "Sync failed. Check your internet connection.",
+    "exportData": "Export My Data",
+    "exportFailed": "Export failed. Check your internet connection."
   },
   "auth": {
     "email": "Email",

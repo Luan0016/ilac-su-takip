@@ -117,7 +117,9 @@
     "deleteConfirm": "Hesabın ve sunucudaki tüm verilerin kalıcı olarak silinecek. Bu cihazdaki veriler kalır. Emin misin?",
     "lastSync": "Son senkron: {{time}}",
     "neverSynced": "Henüz senkronize edilmedi",
-    "syncFailed": "Senkronizasyon başarısız. İnternet bağlantını kontrol et."
+    "syncFailed": "Senkronizasyon başarısız. İnternet bağlantını kontrol et.",
+    "exportData": "Verilerimi Dışa Aktar",
+    "exportFailed": "Dışa aktarma başarısız. İnternet bağlantını kontrol et."
   },
   "auth": {
     "email": "E-posta",

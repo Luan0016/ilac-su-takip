@@ -76,6 +76,8 @@ export const api = {
     await request<void>('/me', { method: 'DELETE', auth: true });
     await useSession.getState().clear();
   },
+  /** Everything the server holds for this user (KVKK data portability). */
+  exportData: () => request<unknown>('/me/export', { auth: true }),
   syncPush: (changes: SyncChanges) => request<PushResult>('/sync/push', { method: 'POST', body: changes, auth: true }),
   syncPull: (since: string | null) => request<PullResult>(`/sync/pull${since ? `?since=${encodeURIComponent(since)}` : ''}`, { auth: true }),
 };

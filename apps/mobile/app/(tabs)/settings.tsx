@@ -9,6 +9,7 @@ import { Body, Button, Card, Chip, Divider, Icon, IconTile, ListRow, Screen, use
 import { LANGUAGES } from '@/src/i18n';
 import { setLanguage } from '@/src/i18n/language';
 import { seedDemo } from '@/src/db/seed-demo';
+import { shareExport } from '@/src/export';
 import { useSession } from '@/src/store/session';
 import { useTheme } from '@/src/store/theme';
 import { syncNow, useLastSync } from '@/src/sync/sync';
@@ -20,6 +21,8 @@ export default function SettingsScreen() {
   const [demoLoaded, setDemoLoaded] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
   const lastSync = useLastSync();
   const themeMode = useTheme((s) => s.mode);
   const setThemeMode = useTheme((s) => s.setMode);
@@ -64,6 +67,22 @@ export default function SettingsScreen() {
             </Body>
             {syncError && <Body style={{ color: c.danger }}>{t('settings.syncFailed')}</Body>}
             <Button title={syncing ? t('common.loading') : t('settings.syncNow')} icon="sync" disabled={syncing} onPress={sync} />
+            <Button
+              title={exporting ? t('common.loading') : t('settings.exportData')}
+              icon="download"
+              variant="secondary"
+              disabled={exporting}
+              onPress={() => {
+                setExporting(true);
+                setExportError(false);
+                api
+                  .exportData()
+                  .then(shareExport)
+                  .catch(() => setExportError(true))
+                  .finally(() => setExporting(false));
+              }}
+            />
+            {exportError && <Body style={{ color: c.danger }}>{t('settings.exportFailed')}</Body>}
             <Button title={t('settings.logout')} icon="logout" variant="secondary" onPress={() => void api.logout()} />
             <Button title={t('settings.deleteAccount')} icon="delete" variant="danger" onPress={confirmDelete} />
           </>
