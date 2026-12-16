@@ -31,11 +31,11 @@ export default function LoginScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('auth.loginTitle') }} />
-      <Field label={t('auth.email')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-      <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
+      <Field label={t('auth.email')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" icon="mail" />
+      <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" icon="lock" />
       {error && <ErrorText>{error}</ErrorText>}
-      <Button title={t('auth.loginTitle')} onPress={submit} disabled={busy} />
-      <Link href="/auth/register" replace style={{ textAlign: 'center', paddingVertical: 12 }}>
+      <Button title={t('auth.loginTitle')} icon="login" onPress={submit} disabled={busy} />
+      <Link href="/auth/register" replace style={{ textAlign: 'center', paddingVertical: 12, color: '#2DD4BF', fontWeight: '600' }}>
         {t('auth.noAccount')}
       </Link>
     </Screen>

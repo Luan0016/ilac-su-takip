@@ -155,15 +155,21 @@ export function IconBadge({ icon, color }: { icon: string; color?: string }) {
   );
 }
 
-/** Settings-style row: icon, label, optional value and a chevron. */
-export function ListRow({ icon, label, value, onPress }: { icon: string; label: string; value?: string; onPress: () => void }) {
+/** Settings-style row: icon, label, optional value and, when tappable, a chevron. */
+export function ListRow({ icon, label, value, onPress }: { icon: string; label: string; value?: string; onPress?: () => void }) {
   const c = useThemeColors();
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.listRow, { opacity: pressed ? 0.7 : 1 }]}>
+  const content = (
+    <>
       <Icon name={icon} size={22} />
       <Text style={[styles.listLabel, { color: c.text }]}>{label}</Text>
       {value ? <Text style={{ color: c.muted }}>{value}</Text> : null}
-      <Icon name="chevron_right" size={22} color={c.muted} />
+      {onPress && <Icon name="chevron_right" size={22} color={c.muted} />}
+    </>
+  );
+  if (!onPress) return <View style={styles.listRow}>{content}</View>;
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.listRow, { opacity: pressed ? 0.7 : 1 }]}>
+      {content}
     </Pressable>
   );
 }
