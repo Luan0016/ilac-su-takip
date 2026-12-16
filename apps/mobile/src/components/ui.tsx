@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions, type TextStyle, type ViewStyle } from 'react-native';
 
 import Colors from '@/constants/Colors';
+import { useTheme } from '@/src/store/theme';
 
-// The app uses one dark theme (see constants/Colors.ts).
+// Palette for the theme the user picked in Settings (dark by default).
 export function useThemeColors() {
-  return Colors.dark;
+  return Colors[useTheme((s) => s.mode)];
 }
 
 /** Material Symbols icon (Android/web). shortcut: iOS falls back to a generic SF symbol until iOS is targeted. */
@@ -131,14 +132,14 @@ export function Chip({ label, selected, onPress, color }: { label: string; selec
 }
 
 /** Square choice with an icon above its label (medication form, plan type). */
-export function IconTile({ label, icon, selected, onPress }: { label: string; icon: string; selected: boolean; onPress: () => void }) {
+export function IconTile({ label, icon, selected, onPress, style }: { label: string; icon: string; selected: boolean; onPress: () => void; style?: ViewStyle }) {
   const c = useThemeColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.tile, { borderColor: selected ? c.tint : c.border, backgroundColor: selected ? c.tintSoft : c.card }]}>
+      style={[styles.tile, { borderColor: selected ? c.tint : c.border, backgroundColor: selected ? c.tintSoft : c.card }, style]}>
       <Icon name={icon} size={26} color={selected ? c.tint : c.text} />
       <Text style={{ color: selected ? c.tint : c.text, fontWeight: '600', fontSize: 13 }}>{label}</Text>
     </Pressable>

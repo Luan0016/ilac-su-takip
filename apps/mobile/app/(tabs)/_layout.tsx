@@ -2,8 +2,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
+import { useThemeColors } from '@/src/components/ui';
 
 type IconName = SymbolViewProps['name'];
 
@@ -16,19 +15,19 @@ const TABS: { name: string; key: string; icon: IconName }[] = [
 ];
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const c = useThemeColors();
   const { t } = useTranslation();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme].tint,
-        tabBarInactiveTintColor: Colors[colorScheme].tabIconDefault,
-        tabBarStyle: { backgroundColor: Colors[colorScheme].card, borderTopColor: Colors[colorScheme].border },
+        tabBarActiveTintColor: c.tint,
+        tabBarInactiveTintColor: c.tabIconDefault,
+        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
-        headerStyle: { backgroundColor: Colors[colorScheme].background },
+        headerStyle: { backgroundColor: c.background },
         headerShadowVisible: false,
-        headerTitleStyle: { fontSize: 20, fontWeight: '800', color: Colors[colorScheme].text },
+        headerTitleStyle: { fontSize: 20, fontWeight: '800', color: c.text },
       }}>
       {TABS.map(({ name, key, icon }) => (
         <Tabs.Screen

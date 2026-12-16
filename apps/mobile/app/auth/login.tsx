@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 
 import { api } from '@/src/api/client';
 import { authErrorKey } from '@/src/api/errors';
-import { Button, ErrorText, Field, Screen } from '@/src/components/ui';
+import { Button, ErrorText, Field, Screen, useThemeColors } from '@/src/components/ui';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
+  const c = useThemeColors();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +36,7 @@ export default function LoginScreen() {
       <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" icon="lock" />
       {error && <ErrorText>{error}</ErrorText>}
       <Button title={t('auth.loginTitle')} icon="login" onPress={submit} disabled={busy} />
-      <Link href="/auth/register" replace style={{ textAlign: 'center', paddingVertical: 12, color: '#2DD4BF', fontWeight: '600' }}>
+      <Link href="/auth/register" replace style={{ textAlign: 'center', paddingVertical: 12, color: c.tint, fontWeight: '600' }}>
         {t('auth.noAccount')}
       </Link>
     </Screen>

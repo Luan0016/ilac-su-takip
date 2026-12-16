@@ -104,6 +104,8 @@
     "water": "Su Ayarları",
     "language": "Dil",
     "languageTr": "Türkçe",
+    "theme": "Tema",
+    "themes": { "dark": "Koyu", "light": "Açık" },
     "disclaimer": "Bu uygulama tıbbi tavsiye vermez. İlaç kullanımınızla ilgili kararlar için doktorunuza veya eczacınıza danışın.",
     "version": "Sürüm {{version}}",
     "loadDemo": "Demo verisi yükle",

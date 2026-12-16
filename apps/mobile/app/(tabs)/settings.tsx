@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Platform, Text, View } from 'react-native';
 
 import { api } from '@/src/api/client';
-import { Body, Button, Card, Divider, Icon, ListRow, Screen, useThemeColors } from '@/src/components/ui';
+import { Body, Button, Card, Divider, Icon, IconTile, ListRow, Screen, useThemeColors } from '@/src/components/ui';
 import { seedDemo } from '@/src/db/seed-demo';
 import { useSession } from '@/src/store/session';
+import { useTheme } from '@/src/store/theme';
 import { syncNow, useLastSync } from '@/src/sync/sync';
 
 export default function SettingsScreen() {
@@ -18,6 +19,8 @@ export default function SettingsScreen() {
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState(false);
   const lastSync = useLastSync();
+  const themeMode = useTheme((s) => s.mode);
+  const setThemeMode = useTheme((s) => s.setMode);
 
   const confirmDelete = () => {
     const remove = () => void api.deleteAccount().catch(() => setSyncError(true));
@@ -74,6 +77,25 @@ export default function SettingsScreen() {
             </View>
           </>
         )}
+      </Card>
+
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Icon name="palette" size={22} />
+          <Text style={{ color: c.text, fontSize: 16, fontWeight: '600' }}>{t('settings.theme')}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {(['dark', 'light'] as const).map((m) => (
+            <IconTile
+              key={m}
+              label={t(`settings.themes.${m}`)}
+              icon={m === 'dark' ? 'dark_mode' : 'light_mode'}
+              selected={themeMode === m}
+              onPress={() => void setThemeMode(m)}
+              style={{ flex: 1, width: undefined }}
+            />
+          ))}
+        </View>
       </Card>
 
       <Card style={{ paddingVertical: 4, gap: 0 }}>
