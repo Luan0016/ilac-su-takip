@@ -1,15 +1,84 @@
 import { MEDICATION_FORMS, medicationInputSchema, scheduleInputSchema, type MedicationInput, type ScheduleInput } from '@ilac/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { todayIso } from '@/src/dates';
 import { DateField, TimeField, TimeList } from './pickers';
-import { Body, Button, Chip, ErrorText, Field, Row } from './ui';
+import { Body, Button, Chip, ErrorText, Field, Icon, IconTile, Row, useThemeColors } from './ui';
+
+const DOSE_UNITS = ['adet', 'ml', 'damla', 'mg', 'puf'];
+const PLAN_ICONS = { daily: 'calendar_today', weekdays: 'date_range', interval: 'timer' } as const;
+
+/** 1 – 2 – 3 progress dots at the top of the form. */
+function StepIndicator({ step }: { step: number }) {
+  const c = useThemeColors();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      {[0, 1, 2].map((i) => (
+        <View key={i} style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {i > 0 && <View style={{ width: 36, height: 2, backgroundColor: i <= step ? c.tint : c.border }} />}
+          <View
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              borderWidth: 2,
+              borderColor: i <= step ? c.tint : c.border,
+              backgroundColor: i === step ? c.tint : 'transparent',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Text style={{ color: i === step ? c.onTint : c.text, fontWeight: '700' }}>{i + 1}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** − value + ; the value stays typeable for decimal doses (2,5 ml). */
+function Stepper({ label, value, onChange, error }: { label: string; value: string; onChange: (v: string) => void; error?: string }) {
+  const c = useThemeColors();
+  const n = Number(value.replace(',', '.'));
+  const bump = (d: number) => onChange(String(Math.max(1, (Number.isFinite(n) ? n : 0) + d)));
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={{ color: c.text, fontSize: 15, fontWeight: '600' }}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: error ? c.danger : c.border, borderRadius: 14, backgroundColor: c.card }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="-" onPress={() => bump(-1)} style={{ padding: 14 }}>
+          <Icon name="remove" color={c.text} />
+        </Pressable>
+        <TextInput
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={onChange}
+          keyboardType="decimal-pad"
+          style={{ flex: 1, textAlign: 'center', color: c.text, fontSize: 18, fontWeight: '700', minHeight: 50 }}
+        />
+        <Pressable accessibilityRole="button" accessibilityLabel="+" onPress={() => bump(1)} style={{ padding: 14 }}>
+          <Icon name="add" color={c.text} />
+        </Pressable>
+      </View>
+      {error ? <ErrorText>{error}</ErrorText> : null}
+    </View>
+  );
+}
 
 const INTERVAL_HOURS = [4, 6, 8, 12, 24];
 
 export const MED_COLORS = ['#1F6FEB', '#E4572E', '#2E7D32', '#8E44AD', '#F2A900', '#00838F'];
+
+/** Material Symbols icon per medication form (list rows, detail header, form tiles). */
+export const FORM_ICONS: Record<MedicationInput['form'], string> = {
+  tablet: 'pill',
+  capsule: 'medication',
+  syrup: 'medication_liquid',
+  drops: 'water_drop',
+  injection: 'vaccines',
+  cream: 'sanitizer',
+  other: 'medical_services',
+};
 
 type Props = {
   initial?: { med: MedicationInput; schedules: ScheduleInput[] };
@@ -132,19 +201,26 @@ export function MedicationForm({ initial, onSubmit }: Props) {
 
   return (
     <View style={{ gap: 12 }}>
-      <Body muted>{`${step + 1}/3 · ${t(['meds.stepInfo', 'meds.stepPlan', 'meds.stepStock'][step]!)}`}</Body>
+      <StepIndicator step={step} />
+      <Body style={{ fontWeight: '700' }}>{`${step + 1}/3 – ${t(['meds.stepInfo', 'meds.stepPlan', 'meds.stepStock'][step]!)}`}</Body>
 
       {step === 0 && (
         <>
-          <Field label={t('meds.name')} value={values.name} onChangeText={set('name')} error={errors.name} />
-          <Body muted>{t('meds.form')}</Body>
+          <Field label={t('meds.name')} value={values.name} onChangeText={set('name')} placeholder={t('meds.namePlaceholder')} error={errors.name} />
+          <Body style={{ fontWeight: '600' }}>{t('meds.form')}</Body>
           <Row>
             {MEDICATION_FORMS.map((f) => (
-              <Chip key={f} label={t(`meds.forms.${f}`)} selected={values.form === f} onPress={() => set('form')(f)} />
+              <IconTile key={f} label={t(`meds.forms.${f}`)} icon={FORM_ICONS[f]} selected={values.form === f} onPress={() => set('form')(f)} />
             ))}
           </Row>
-          <Field label={t('meds.doseAmount')} value={values.doseAmount} onChangeText={set('doseAmount')} keyboardType="decimal-pad" error={errors.doseAmount} />
-          <Field label={t('meds.doseUnit')} value={values.doseUnit} onChangeText={set('doseUnit')} error={errors.doseUnit} />
+          <Stepper label={t('meds.doseAmount')} value={values.doseAmount} onChange={set('doseAmount')} error={errors.doseAmount} />
+          <Body style={{ fontWeight: '600' }}>{t('meds.doseUnit')}</Body>
+          <Row>
+            {DOSE_UNITS.map((u) => (
+              <Chip key={u} label={u} selected={values.doseUnit === u} onPress={() => set('doseUnit')(u)} />
+            ))}
+          </Row>
+          {errors.doseUnit ? <ErrorText>{errors.doseUnit}</ErrorText> : null}
           <Field label={t('meds.strength')} value={values.strength} onChangeText={set('strength')} error={errors.strength} />
           <Body muted>{t('meds.color')}</Body>
           <Row>
@@ -158,10 +234,10 @@ export function MedicationForm({ initial, onSubmit }: Props) {
 
       {step === 1 && (
         <>
-          <Body muted>{t('meds.planType')}</Body>
+          <Body style={{ fontWeight: '600' }}>{t('meds.planType')}</Body>
           <Row>
             {(['daily', 'weekdays', 'interval'] as const).map((type) => (
-              <Chip key={type} label={t(`meds.planTypes.${type}`)} selected={values.planType === type} onPress={() => set('planType')(type)} />
+              <IconTile key={type} label={t(`meds.planTypes.${type}`)} icon={PLAN_ICONS[type]} selected={values.planType === type} onPress={() => set('planType')(type)} />
             ))}
           </Row>
           {values.planType === 'weekdays' && (
@@ -203,14 +279,14 @@ export function MedicationForm({ initial, onSubmit }: Props) {
 
       {step === 2 && (
         <>
-          <Field label={t('meds.stockQuantity')} value={values.stockQuantity} onChangeText={set('stockQuantity')} keyboardType="decimal-pad" error={errors.stockQuantity} />
-          <Field label={t('meds.refillThresholdDays')} value={values.refillThresholdDays} onChangeText={set('refillThresholdDays')} keyboardType="number-pad" error={errors.refillThresholdDays} />
+          <Field label={t('meds.stockQuantity')} value={values.stockQuantity} onChangeText={set('stockQuantity')} keyboardType="decimal-pad" icon="inventory_2" error={errors.stockQuantity} />
+          <Field label={t('meds.refillThresholdDays')} value={values.refillThresholdDays} onChangeText={set('refillThresholdDays')} keyboardType="number-pad" icon="notifications" error={errors.refillThresholdDays} />
         </>
       )}
 
       <Row style={{ justifyContent: 'space-between' }}>
-        {step > 0 ? <Button title={t('common.back')} variant="secondary" onPress={() => (setErrors({}), setStep(step - 1))} /> : <View />}
-        <Button title={step < 2 ? t('common.next') : t('common.save')} onPress={advance} />
+        {step > 0 ? <Button title={t('common.back')} icon="arrow_back" variant="secondary" onPress={() => (setErrors({}), setStep(step - 1))} /> : <View />}
+        <Button title={step < 2 ? t('common.next') : t('common.save')} icon={step < 2 ? 'arrow_forward' : 'check'} onPress={advance} />
       </Row>
     </View>
   );
