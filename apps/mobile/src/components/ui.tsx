@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   button: { flexDirection: 'row', gap: 8, borderWidth: 1.5, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center', minHeight: 52, justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '700' },
   chip: { borderRadius: 12, paddingVertical: 8, paddingHorizontal: 16, minHeight: 42, minWidth: 42, justifyContent: 'center', alignItems: 'center' },
-  tile: { flexBasis: '30%', flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderRadius: 14, paddingVertical: 14, minHeight: 82 },
+  tile: { width: '31%', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderRadius: 14, paddingVertical: 14, minHeight: 82 },
   badge: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   listLabel: { flex: 1, fontSize: 16, fontWeight: '500' },

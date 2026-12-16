@@ -36,6 +36,8 @@ export default function TabLayout() {
           name={name}
           options={{
             title: t(key),
+            // The medications stack draws its own header (with back navigation); avoid a second one.
+            headerShown: name !== 'medications',
             tabBarIcon: ({ color }) => <SymbolView name={icon} tintColor={color} size={26} />,
           }}
         />
