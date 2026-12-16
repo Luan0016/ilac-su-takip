@@ -24,7 +24,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: c.tint,
         tabBarInactiveTintColor: c.tabIconDefault,
         tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' }, // 11 fits "Medications" on a 360px-wide phone
         headerStyle: { backgroundColor: c.background },
         headerShadowVisible: false,
         headerTitleStyle: { fontSize: 20, fontWeight: '800', color: c.text },

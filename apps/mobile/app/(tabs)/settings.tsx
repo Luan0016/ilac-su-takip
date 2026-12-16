@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Platform, Text, View } from 'react-native';
 
 import { api } from '@/src/api/client';
-import { Body, Button, Card, Divider, Icon, IconTile, ListRow, Screen, useThemeColors } from '@/src/components/ui';
+import { Body, Button, Card, Chip, Divider, Icon, IconTile, ListRow, Screen, useThemeColors } from '@/src/components/ui';
+import { LANGUAGES } from '@/src/i18n';
+import { setLanguage } from '@/src/i18n/language';
 import { seedDemo } from '@/src/db/seed-demo';
 import { useSession } from '@/src/store/session';
 import { useTheme } from '@/src/store/theme';
@@ -101,7 +103,13 @@ export default function SettingsScreen() {
       <Card style={{ paddingVertical: 4, gap: 0 }}>
         <ListRow icon="water_drop" label={t('settings.water')} onPress={() => router.push('/water-settings')} />
         <Divider />
-        <ListRow icon="language" label={t('settings.language')} value={t('settings.languageTr')} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
+          <Icon name="language" size={22} />
+          <Text style={{ flex: 1, color: c.text, fontSize: 16, fontWeight: '500' }}>{t('settings.language')}</Text>
+          {LANGUAGES.map((lng) => (
+            <Chip key={lng} label={t(lng === 'tr' ? 'settings.languageTr' : 'settings.languageEn')} selected={i18n.language === lng} onPress={() => void setLanguage(lng)} />
+          ))}
+        </View>
         {__DEV__ && (
           <>
             <Divider />

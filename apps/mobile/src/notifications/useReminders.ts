@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import i18n from '@/src/i18n';
 import { rescheduleAll } from './reschedule';
 import { setupNotifications } from './setup';
 
@@ -31,7 +32,10 @@ export function useReminders(ready: boolean, onForeground?: () => void) {
     });
     const dbChanges = addDatabaseChangeListener(later);
     const taps = Notifications.addNotificationResponseReceivedListener(() => router.navigate('/'));
+    // Already scheduled notifications carry their text; re-create them in the new language.
+    i18n.on('languageChanged', refresh);
     return () => {
+      i18n.off('languageChanged', refresh);
       clearTimeout(timer);
       appState.remove();
       dbChanges.remove();

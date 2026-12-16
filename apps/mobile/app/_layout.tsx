@@ -1,4 +1,5 @@
 import '@/src/i18n';
+import { hydrateLanguage } from '@/src/i18n/language';
 
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -63,7 +64,7 @@ function Root() {
 
   useEffect(() => {
     if (!success) return;
-    Promise.all([ensureWaterSettings(), useSession.getState().hydrate(), useTheme.getState().hydrate()])
+    Promise.all([ensureWaterSettings(), useSession.getState().hydrate(), useTheme.getState().hydrate(), hydrateLanguage()])
       .then(() => setReady(true))
       .finally(() => SplashScreen.hideAsync());
   }, [success]);

@@ -83,7 +83,7 @@ export default function TodayScreen() {
               <Text style={{ color: c.muted }}>{t('water.progress', { total: water.totalMl, goal: waterGoal })}</Text>
             </View>
             <View style={[styles.pill, { backgroundColor: c.tintSoft }]}>
-              <Text style={{ color: c.tint, fontWeight: '700' }}>{`%${Math.min(100, Math.round((water.totalMl / waterGoal) * 100))}`}</Text>
+              <Text style={{ color: c.tint, fontWeight: '700' }}>{t('common.percent', { value: Math.min(100, Math.round((water.totalMl / waterGoal) * 100)) })}</Text>
             </View>
           </View>
           <ProgressBar value={water.totalMl / waterGoal} />

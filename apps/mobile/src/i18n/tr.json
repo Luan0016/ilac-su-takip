@@ -9,7 +9,8 @@
     "edit": "Düzenle",
     "loading": "Yükleniyor…",
     "required": "Bu alan zorunlu",
-    "invalid": "Geçersiz değer"
+    "invalid": "Geçersiz değer",
+    "percent": "%{{value}}"
   },
   "today": {
     "empty": "Bugün için planlanmış doz yok.",
@@ -104,6 +105,7 @@
     "water": "Su Ayarları",
     "language": "Dil",
     "languageTr": "Türkçe",
+    "languageEn": "English",
     "theme": "Tema",
     "themes": { "dark": "Koyu", "light": "Açık" },
     "disclaimer": "Bu uygulama tıbbi tavsiye vermez. İlaç kullanımınızla ilgili kararlar için doktorunuza veya eczacınıza danışın.",
