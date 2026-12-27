@@ -24,6 +24,7 @@ EAS ile derlenir (aşağıdaki "Derleme" bölümü). Çıkan `.aab` dosyası Dri
 ## 6. İzinler ve veri kullanımı
 - **İnternet:** Yalnızca isteğe bağlı hesap açıldığında, verileri sunucuyla (Render, Frankfurt) senkronize etmek için.
 - **Bildirim:** İlaç ve su hatırlatmaları için (Android 13+ izni sorulur). Telefon yeniden başlayınca hatırlatmaları geri kurmak için açılış izni.
+- **Alarm (SCHEDULE_EXACT_ALARM):** İlaç hatırlatmasının tam saatinde gelmesi için. Android 14+ sürümlerinde kullanıcı uygulama içindeki uyarıdan açar.
 - **Konum, kamera, mikrofon, rehber:** Kullanılmıyor.
 - **Kullanıcıdan alınan veri:** Hesap açılırsa e-posta ve şifre (şifre sunucuda hash'li saklanır). İlaç adları, dozlar, saatler ve su kayıtları; hesap yoksa yalnızca telefonda kalır. Sağlık verisi niteliğindedir, reklam veya üçüncü tarafla paylaşım yok. Uygulama içinden hesap ve tüm veriler silinebilir.
 

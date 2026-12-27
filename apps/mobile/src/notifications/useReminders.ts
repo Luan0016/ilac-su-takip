@@ -8,7 +8,8 @@ import i18n from '@/src/i18n';
 import { rescheduleAll } from './reschedule';
 import { setupNotifications } from './setup';
 
-const DEBOUNCE_MS = 2000;
+// Short, so a medication saved just before closing the app is still scheduled.
+const DEBOUNCE_MS = 300;
 
 /** Keeps the scheduled notifications in step with the DB: at start, on return to the app and after data changes. */
 export function useReminders(ready: boolean, onForeground?: () => void) {

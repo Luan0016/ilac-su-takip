@@ -16,6 +16,8 @@ export async function scheduleReminders(reminders: Reminder[], text: ReminderTex
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: r.at,
         channelId: useChannels ? (r.kind === 'water' ? 'water' : 'medication') : undefined,
+        // Doses must ring on time even in battery saving; water reminders may drift a little.
+        delivery: r.kind === 'med' ? 'alarmClock' : 'bestEffort',
       },
     });
   }

@@ -162,6 +162,8 @@
     "permissionBody": "İlaç saatlerinde, su içme zamanında ve ilacın azaldığında bildirim gönderelim.",
     "allow": "Bildirimlere izin ver",
     "later": "Sonra",
-    "denied": "Bildirim izni kapalı; hatırlatma alamazsın."
+    "denied": "Bildirim izni kapalı; hatırlatma alamazsın.",
+    "exactDenied": "Alarm izni kapalı; hatırlatmalar geç gelebilir.",
+    "exactAllow": "Alarm iznini aç"
   }
 }
