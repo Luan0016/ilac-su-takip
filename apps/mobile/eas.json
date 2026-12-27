@@ -13,6 +13,13 @@
         "EXPO_PUBLIC_API_URL": "https://ilac-su-takip-api.onrender.com",
         "DATABASE_URL": "postgresql://build:build@localhost:5432/unused"
       }
+    },
+    "apk": {
+      "extends": "production",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
     }
   }
 }
