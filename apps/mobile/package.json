@@ -54,7 +54,8 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "eas-build-post-install": "pnpm --filter @ilac/shared build"
   },
   "private": true,
   "jest": {

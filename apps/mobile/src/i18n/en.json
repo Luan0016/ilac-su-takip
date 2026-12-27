@@ -164,6 +164,8 @@
     "permissionBody": "We'll notify you at medication times, when it's time to drink water and when a medication runs low.",
     "allow": "Allow notifications",
     "later": "Later",
-    "denied": "Notifications are off, so you won't get reminders."
+    "denied": "Notifications are off, so you won't get reminders.",
+    "exactDenied": "Alarm permission is off, so reminders may arrive late.",
+    "exactAllow": "Allow alarms"
   }
 }

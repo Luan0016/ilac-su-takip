@@ -27,9 +27,9 @@ it('cancels everything, then schedules each reminder in order with its key and c
   expect(calls.map((c: any) => c.identifier)).toEqual(reminders.map((r) => r.key));
   expect(calls[0]).toMatchObject({
     content: { title: 'med', data: { kind: 'med', medicationId: 'm1', scheduledAt: '2026-12-16T05:00:00.000Z' } },
-    trigger: { type: 'date', date: reminders[0]!.at, channelId: 'medication' },
+    trigger: { type: 'date', date: reminders[0]!.at, channelId: 'medication', delivery: 'alarmClock' },
   });
-  expect(calls[1].trigger.channelId).toBe('water');
+  expect(calls[1].trigger).toMatchObject({ channelId: 'water', delivery: 'bestEffort' });
 });
 
 it('without channels, schedules on the default channel (no channelId)', async () => {
